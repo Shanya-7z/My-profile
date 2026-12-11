@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="zh-Hant" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Kris Chen (陳亦謙) — exploring technology, systems and ideas.">
+<title>Kris Chen · Chen1000</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='20' fill='%23b9a2ff'/%3E%3Ctext x='32' y='45' font-size='36' font-family='sans-serif' font-weight='700' text-anchor='middle' fill='%23201442'%3EK%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;500;700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--h:285;--ease:cubic-bezier(.2,0,0,1);--eo:cubic-bezier(.05,.7,.1,1);--sy:0;--prog:0;--rx:28px;--rl:20px;--rm:14px;--bar:64px;--pad:clamp(20px,5vw,72px)}
+[data-theme=dark]{color-scheme:dark;--bg:oklch(.17 .02 var(--h));--s1:oklch(.21 .025 var(--h));--s2:oklch(.25 .03 var(--h));--s3:oklch(.29 .035 var(--h));--on:oklch(.93 .012 var(--h));--on2:oklch(.76 .02 var(--h));--p:oklch(.82 .12 var(--h));--onp:oklch(.25 .08 var(--h));--pc:oklch(.38 .09 var(--h));--onpc:oklch(.92 .05 var(--h));--t:oklch(.82 .11 calc(var(--h) + 70));--tc:oklch(.36 .08 calc(var(--h) + 70));--out:oklch(.4 .03 var(--h));--sh:0 1px 2px rgb(0 0 0/.35),0 10px 28px rgb(0 0 0/.28)}
+[data-theme=light]{color-scheme:light;--bg:oklch(.985 .008 var(--h));--s1:oklch(.96 .014 var(--h));--s2:oklch(.935 .02 var(--h));--s3:oklch(.91 .026 var(--h));--on:oklch(.22 .02 var(--h));--on2:oklch(.45 .03 var(--h));--p:oklch(.5 .16 var(--h));--onp:#fff;--pc:oklch(.9 .06 var(--h));--onpc:oklch(.28 .1 var(--h));--t:oklch(.5 .13 calc(var(--h) + 70));--tc:oklch(.91 .06 calc(var(--h) + 70));--out:oklch(.8 .03 var(--h));--sh:0 1px 2px rgb(40 30 80/.1),0 10px 28px rgb(40 30 80/.1)}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:var(--bar);-webkit-text-size-adjust:100%}
+html.theming *,html.theming *::before,html.theming *::after{transition:background-color .5s var(--ease),color .5s var(--ease),border-color .5s!important}
+body{background:var(--bg);color:var(--on);font:400 clamp(16px,1.1vw + 12px,18px)/1.75 'Noto Sans TC','Sora',system-ui,sans-serif;overflow-x:hidden;min-height:100dvh;padding-bottom:76px}
+h1,h2,h3,.brand,.btn,.chip{font-family:'Sora','Noto Sans TC',sans-serif}
+a{color:inherit;text-decoration:none}button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+svg{display:block;flex:none}
+:focus-visible{outline:3px solid var(--p);outline-offset:3px;border-radius:12px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.section{padding:clamp(72px,12vw,150px) var(--pad);max-width:1240px;margin:auto}
+.h-lg{font-size:clamp(2.2rem,6vw,4.2rem);font-weight:800;letter-spacing:-.03em;line-height:1.05}
+.h-sub{font:500 clamp(1.1rem,2.4vw,1.5rem)/1.4 'Sora';color:var(--p);margin-top:.8rem}.h-zh{color:var(--on2);margin-top:.3rem}
+.ripple{position:relative;overflow:hidden}
+.rip{position:absolute;border-radius:50%;background:currentColor;opacity:.22;transform:scale(0);animation:rip .6s var(--eo) forwards;pointer-events:none}
+@keyframes rip{to{transform:scale(1);opacity:0}}
+.spot{position:relative;overflow:hidden;isolation:isolate}
+.spot::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;opacity:var(--so,0);transition:opacity .45s var(--ease);background:radial-gradient(240px circle at var(--mx,50%) var(--my,50%),color-mix(in oklab,var(--p) 30%,transparent),transparent 70%)}
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .8s var(--eo) var(--d),transform .8s var(--eo) var(--d)}.reveal.in{opacity:1;transform:none}
+main{animation:pagein .9s var(--eo) both}@keyframes pagein{from{opacity:0;filter:blur(8px)}}
+.progress{position:fixed;inset:0 0 auto;height:3px;z-index:60;background:linear-gradient(90deg,var(--p),var(--t));transform-origin:0 50%;transform:scaleX(var(--prog))}
+.topbar{position:fixed;inset:0 0 auto;z-index:50;height:var(--bar);display:flex;align-items:center;justify-content:space-between;padding:0 clamp(12px,3vw,32px);background:color-mix(in oklab,var(--bg) 78%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.brand{font-weight:800;letter-spacing:-.02em;padding:10px 16px;border-radius:99px}
+.links{display:none;gap:4px}.links a{padding:9px 16px;border-radius:99px;font:500 .9rem 'Sora';color:var(--on2);transition:background .25s,color .25s}.links a:hover{background:var(--s2)}.links a.on{background:var(--pc);color:var(--onpc)}
+.tools{display:flex;gap:4px}.icon-btn{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:var(--on2);transition:background .25s,transform .3s var(--ease)}.icon-btn:hover{background:var(--s2);color:var(--on)}.icon-btn:active{transform:scale(.92)}
+.bottom{position:fixed;inset:auto 0 0;z-index:50;display:flex;justify-content:space-around;padding:10px 4px calc(10px + env(safe-area-inset-bottom));background:var(--s2)}
+.bottom a{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:56px;color:var(--on2)}.bottom .pill{width:60px;height:32px;border-radius:16px;display:grid;place-items:center;transition:background .3s var(--ease)}.bottom small{font:500 .7rem 'Sora'}.bottom a.on{color:var(--on)}.bottom a.on .pill{background:var(--pc);color:var(--onpc)}
+@media(min-width:900px){.links{display:flex}.bottom{display:none}body{padding-bottom:0}}
+.hero{min-height:100svh;display:grid;align-items:center;padding:calc(var(--bar) + 20px) var(--pad) 60px;position:relative;overflow:hidden}
+.aurora{position:absolute;inset:-10%;pointer-events:none;transform:translate3d(0,calc(var(--sy)*.25px),0)}
+.aurora i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;will-change:transform;animation:drift 18s ease-in-out infinite alternate}
+.aurora i:nth-child(1){width:52vmax;height:52vmax;left:-8%;top:0;background:var(--pc)}.aurora i:nth-child(2){width:40vmax;height:40vmax;right:-5%;top:20%;background:var(--tc);animation-duration:23s;animation-delay:-6s}.aurora i:nth-child(3){width:34vmax;height:34vmax;left:35%;bottom:-12%;background:color-mix(in oklab,var(--p) 40%,transparent);animation-duration:27s;animation-delay:-11s}
+@keyframes drift{to{transform:translate3d(8vw,-6vh,0) scale(1.15)}}
+.hero-in{position:relative;max-width:1100px;margin:auto;width:100%;transform:translate3d(0,calc(var(--sy)*-.12px),0)}
+h1{font-size:clamp(4.2rem,21vw,13rem);font-weight:800;letter-spacing:-.06em;line-height:.92}
+.ch{display:inline-block;opacity:0;transform:translateY(.4em) rotate(4deg);filter:blur(10px);animation:ch .9s var(--eo) forwards;animation-delay:calc(.25s + var(--i)*70ms)}.ch.k{color:var(--p)}
+@keyframes ch{to{opacity:1;transform:none;filter:none}}
+.sub{font:500 clamp(1.15rem,3.4vw,2rem)/1.3 'Sora';margin-top:clamp(20px,4vw,40px);max-width:22ch}.zh{color:var(--on2);margin:10px 0 32px}
+.fs{opacity:0;animation:up .9s var(--eo) forwards;animation-delay:calc(1s + var(--s)*.18s)}@keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 26px;border-radius:99px;font-weight:600;font-size:.95rem;transition:transform .3s var(--ease),box-shadow .3s}.btn:hover{transform:translateY(-2px);box-shadow:var(--sh)}.btn:active{transform:scale(.97)}.btn.filled{background:var(--p);color:var(--onp)}.btn.tonal{background:var(--pc);color:var(--onpc)}
+.about{display:grid;gap:clamp(32px,6vw,80px)}
+.handle{display:inline-block;padding:6px 16px;border-radius:99px;background:var(--tc);color:var(--t);font:600 .85rem 'Sora'}
+.name-zh{font-size:clamp(4rem,17vw,9.5rem);font-weight:800;letter-spacing:.04em;line-height:1.05;margin-top:14px;background:linear-gradient(120deg,var(--p),var(--t));-webkit-background-clip:text;background-clip:text;color:transparent}
+.name-en{font:300 clamp(1.4rem,4vw,2.2rem) 'Sora';color:var(--on2)}
+.lead{font:500 clamp(1.3rem,3vw,2rem)/1.55 'Noto Sans TC';max-width:26ch}
+.rest{margin-top:28px;display:grid;gap:14px;border-left:3px solid var(--pc);padding-left:20px;color:var(--on2);max-width:46ch}
+@media(min-width:900px){.about{grid-template-columns:1.1fr 1fr;align-items:end}}
+.callout{margin:36px 0 24px;border-radius:var(--rx);background:var(--s2);padding:clamp(24px,5vw,48px);min-height:clamp(120px,22vw,180px);display:grid;align-items:center;box-shadow:var(--sh)}
+.call{font:600 clamp(1.4rem,5.5vw,3.2rem)/1.25 'Sora'}.call.idle{color:var(--on2);font-weight:400}.call b{color:var(--p);font-family:'Noto Sans TC','Sora'}
+.swap{animation:swap .55s var(--eo)}@keyframes swap{from{opacity:0;transform:translateY(16px) scale(.98);filter:blur(6px)}}
+.name-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}@media(min-width:700px){.name-grid{grid-template-columns:repeat(4,1fr)}}
+.chip{width:100%;min-height:68px;border-radius:var(--rl);background:var(--s1);border:1px solid var(--out);font-size:1.3rem;font-weight:500;display:flex;align-items:center;justify-content:center;transition:background .35s var(--ease),border-color .35s,border-radius .45s var(--ease),transform .3s var(--ease),gap .35s var(--ease)}
+.chip:hover{background:var(--s3)}.chip:active{transform:scale(.97)}
+.tick{width:0;overflow:hidden;opacity:0;transition:width .35s var(--ease),opacity .3s}.chip.sel{background:var(--pc);color:var(--onpc);border-color:transparent;border-radius:34px;gap:8px}.chip.sel .tick{width:16px;opacity:1}
+.bento{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:40px}
+.tile{padding:clamp(18px,3vw,28px);border-radius:var(--rl);background:var(--s1);display:flex;flex-direction:column;gap:8px}
+.tile.reveal.in{transition:transform .4s var(--ease),border-radius .5s var(--ease),background .3s}
+.tile.wide{grid-column:span 2}.tile.t0{border-radius:var(--rx) var(--rm) var(--rm) var(--rm)}.tile.t1{border-radius:var(--rm) var(--rx) var(--rm) var(--rm)}.tile.t2{background:var(--s2)}.tile.t3{border-radius:var(--rm) var(--rm) var(--rx) var(--rm)}
+.tile:hover{transform:translateY(-4px)!important;background:var(--s3);border-radius:var(--rx)}
+.tile-icon{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:var(--tc);color:var(--t);transition:transform .5s var(--ease),border-radius .5s var(--ease)}.tile:hover .tile-icon{transform:rotate(-8deg) scale(1.08);border-radius:50%}
+.tile h3{font-size:1.1rem;margin-top:10px;letter-spacing:-.01em}.tile p{color:var(--on2);font-size:.92rem;line-height:1.6}
+@media(min-width:900px){.bento{grid-template-columns:repeat(4,1fr)}}
+.trail{list-style:none;padding:0;margin-top:44px;position:relative;display:grid;gap:14px}
+.trail::before{content:"";position:absolute;left:11px;top:8px;bottom:8px;width:2px;background:linear-gradient(var(--p),var(--t),transparent)}
+.ti{display:grid;grid-template-columns:24px 1fr;gap:16px;align-items:start}
+.dot{width:24px;height:24px;border-radius:50%;background:var(--bg);border:4px solid var(--p);margin-top:18px;position:relative;z-index:1;animation:pulse 3.2s ease-in-out infinite}@keyframes pulse{50%{box-shadow:0 0 0 8px color-mix(in oklab,var(--p) 18%,transparent)}}
+.tc{padding:18px 22px;border-radius:var(--rl);background:var(--s1);transition:transform .35s var(--ease),background .3s}.tc:hover{background:var(--s2);transform:translateX(6px)}
+.tc h3{font-size:1.05rem}.tc p{color:var(--on2);font-size:.92rem}
+@media(min-width:900px){.trail{margin-left:10%}.tc{display:flex;justify-content:space-between;gap:24px;align-items:center}.tc p{text-align:right;max-width:34ch}}
+.proj-row{display:flex;gap:14px;margin:40px calc(var(--pad)*-1) 0;padding:6px var(--pad) 22px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}.proj-row::-webkit-scrollbar{display:none}
+.proj-row>.reveal{flex:0 0 min(78vw,300px);scroll-snap-align:center}
+.proj{padding:28px;border-radius:var(--rx);background:linear-gradient(160deg,var(--s2),var(--s1));box-shadow:var(--sh);min-height:280px;display:flex;flex-direction:column;gap:12px}
+.proj.reveal.in{transition:transform .45s var(--ease)}.proj:hover{transform:translateY(-8px)!important}
+.proj-icon{width:60px;height:60px;border-radius:20px;display:grid;place-items:center;background:var(--p);color:var(--onp);margin-bottom:auto;transition:border-radius .5s var(--ease),transform .5s var(--ease)}.proj:hover .proj-icon{border-radius:50%;transform:scale(1.08)}
+.proj h3{font-size:1.3rem;letter-spacing:-.02em;line-height:1.2}.proj p{color:var(--on2);font-size:.95rem;line-height:1.6}
+@media(min-width:1000px){.proj-row{flex-wrap:wrap;overflow:visible;margin:40px 0 0;padding:0}.proj-row>.reveal{flex:1 1 30%;min-width:260px}.proj-row>.reveal:nth-child(even){margin-top:36px}}
+.philo{position:relative;overflow:hidden;padding:clamp(100px,18vw,220px) var(--pad);background:linear-gradient(180deg,var(--bg),var(--s1) 50%,var(--bg))}
+.philo-bg{position:absolute;left:-2vw;top:50%;font:800 clamp(10rem,48vw,38rem)/1 'Sora';letter-spacing:-.08em;color:var(--p);opacity:.07;white-space:nowrap;pointer-events:none;transform:translate3d(calc(var(--sy)*-.12px),-50%,0)}
+.philo-w{position:relative;max-width:1100px;margin:auto}
+.philo-h{font-size:clamp(2.6rem,9.5vw,7rem);font-weight:800;letter-spacing:-.045em;line-height:1;max-width:11ch}
+.philo-p{margin-top:clamp(24px,4vw,48px);max-width:38ch;color:var(--on2);font-size:clamp(1.05rem,2.2vw,1.35rem)}
+.contact-row{display:grid;gap:14px;margin-top:40px}@media(min-width:760px){.contact-row{grid-template-columns:1fr 1fr}}
+.c-card{padding:clamp(24px,4vw,40px);border-radius:var(--rx);background:var(--s2);display:flex;flex-direction:column;align-items:flex-start;gap:10px;box-shadow:var(--sh);color:var(--p)}
+.c-card h3{color:var(--on);font-size:1.6rem}.c-card code{font:500 1.05rem 'Sora';color:var(--on2);word-break:break-all;margin-bottom:12px}
+footer{margin-top:90px;color:var(--on2);font-size:.85rem}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.reveal,.ch,.fs{opacity:1!important;transform:none!important;filter:none!important}.aurora,.hero-in,.philo-bg{transform:none!important}}
+</style>
+</head>
+<body>
+<div class="progress" aria-hidden="true"></div>
+<header class="topbar">
+  <a class="brand ripple" href="#top" aria-label="Back to top">Chen1000</a>
+  <nav class="links" id="links" aria-label="Sections"></nav>
+  <div class="tools">
+    <button class="icon-btn ripple" id="accentBtn" aria-label="Change accent color"></button>
+    <button class="icon-btn ripple" id="themeBtn" aria-label="Toggle light and dark theme"></button>
+  </div>
+</header>
+<nav class="bottom" id="bottom" aria-label="Sections"></nav>
+<main>
+<section id="top" class="hero">
+  <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+  <div class="hero-in">
+    <h1 aria-label="I'm Kris." id="h1"></h1>
+    <p class="sub fs" style="--s:1">Exploring technology, systems and ideas.</p>
+    <p class="zh fs" style="--s:2">一個持續探索科技、資訊技術與數位世界的人。</p>
+    <a href="#about" class="btn filled ripple fs" style="--s:3">Get to know me <span data-i="down"></span></a>
+  </div>
+</section>
+<section id="about" class="section about">
+  <div class="reveal"><span class="handle">Chen1000</span><h2 class="name-zh">陳亦謙</h2><p class="name-en">Kris Chen</p></div>
+  <div><p class="lead reveal" id="lead" style="--d:100ms"></p><div class="rest" id="rest"></div></div>
+</section>
+<section id="names" class="section">
+  <div class="reveal"><h2 class="h-lg">Names I Go By</h2><p class="h-sub">Different names, one person.</p><p class="h-zh">你可以用不同的名字認識我。</p></div>
+  <div class="callout spot reveal" style="--d:80ms" aria-live="polite"><p class="call idle" id="call">Tap a name below.</p></div>
+  <div class="name-grid" id="names-grid"></div>
+</section>
+<section id="interests" class="section"><div class="reveal"><h2 class="h-lg">Interests</h2></div><div class="bento" id="bento"></div></section>
+<section id="exploring" class="section"><div class="reveal"><h2 class="h-lg">What I'm Exploring</h2><p class="h-zh">目前正在探索</p></div><ol class="trail" id="trail"></ol></section>
+<section id="projects" class="section"><div class="reveal"><h2 class="h-lg">Projects</h2><p class="h-sub">Things I'm exploring and trying out.</p></div><div class="proj-row" id="projs"></div></section>
+<section id="philosophy" class="philo">
+  <div class="philo-bg" aria-hidden="true">Curious</div>
+  <div class="philo-w"><h2 class="philo-h reveal">Curiosity drives everything.</h2>
+  <p class="philo-p reveal" style="--d:150ms">我喜歡理解事物如何運作，也喜歡親自嘗試那些原本不熟悉的技術。對我而言，學習不應該只停留在理論，而是透過探索、實作與不斷嘗試，逐漸建立自己的理解。</p></div>
+</section>
+<section id="contact" class="section">
+  <div class="reveal"><h2 class="h-lg">Let's Connect.</h2></div>
+  <div class="contact-row">
+    <div class="c-card spot reveal" style="--d:60ms"><span data-i="msg" data-s="30"></span><h3>Discord</h3><code>Shanya_7z</code>
+      <button class="btn tonal ripple" id="copyBtn"><span id="copyIc"></span><span id="copyTx">Copy username</span></button><span class="sr" role="status" id="copySr"></span></div>
+    <div class="c-card spot reveal" style="--d:140ms"><span data-i="at" data-s="30"></span><h3>Threads</h3><code>@shanya_7z</code>
+      <a class="btn filled ripple" href="https://www.threads.com/@shanya_7z" target="_blank" rel="noopener noreferrer">Open Threads <span data-i="ext"></span></a></div>
+  </div>
+  <footer>© <span id="yr"></span> Kris Chen · Chen1000</footer>
+</section>
+</main>
+<script>
+(()=>{
+const $=s=>document.querySelector(s),R=document.documentElement,rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const P={down:'<path d="M12 5v14M19 12l-7 7-7-7"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',tag:'<path d="M4 4h8l8 8-8 8-8-8z"/><circle cx="8.5" cy="8.5" r="1"/>',spark:'<path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/>',cpu:'<rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v2M15 2v2M9 20v2M15 20v2M2 9h2M2 15h2M20 9h2M20 15h2"/>',msg:'<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"/>',at:'<circle cx="12" cy="12" r="4"/><path d="M16 8v5a3 3 0 0 0 6 0v-1a10 10 0 1 0-4 8"/>',ext:'<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',moon:'<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/>',pal:'<circle cx="13.5" cy="6.5" r="1"/><circle cx="17.5" cy="10.5" r="1"/><circle cx="8.5" cy="7.5" r="1"/><circle cx="6.5" cy="12.5" r="1"/><path d="M12 2a10 10 0 0 0 0 20c1 0 1.7-.8 1.7-1.7 0-.5-.2-.9-.5-1.2-.3-.3-.5-.7-.5-1.1 0-1 .8-1.7 1.7-1.7H16a6 6 0 0 0 6-6c0-4.4-4.5-8-10-8z"/>',copy:'<rect x="8" y="8" width="14" height="14" rx="2"/><path d="M4 16a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2"/>',check:'<path d="M20 6 9 17l-5-5"/>',phone:'<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M12 18h.01"/>',layers:'<path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/>',sl:'<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',bot:'<rect x="3" y="8" width="18" height="12" rx="3"/><path d="M12 8V4M8 14h.01M16 14h.01"/><circle cx="12" cy="3" r="1"/>',code:'<path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/>',micro:'<path d="M6 18h8M3 22h18M14 22a7 7 0 1 0 0-14h-1M9 14h2M9 12a2 2 0 0 1-2-2V6h6v4a2 2 0 0 1-2 2zM12 6V3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v3"/>',flow:'<rect x="3" y="3" width="8" height="8" rx="2"/><path d="M7 11v4a2 2 0 0 0 2 2h4"/><rect x="13" y="13" width="8" height="8" rx="2"/>',globe:'<circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/>'};
+const ic=(n,s=20)=>`<svg viewBox="0 0 24 24" width="${s}" height="${s}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]}</svg>`;
+const rv=(cls,d,html,tag='div')=>`<${tag} class="reveal ${cls}" style="--d:${d}ms">${html}</${tag}>`;
+// ---- data (edit here) ----
+const NAMES=['林亦霖','陳亦謙','林禹哲','鐘碩安','蘇苡安','林永樂','鎮桓宇','鎮碩安'];
+const INTERESTS=[['Mobile Technology','phone','Phones, specs and how the hardware fits together.',1],['Software & Systems','layers','How operating systems and software behave.'],['Android Customization','sl','Tuning Android until it works my way.'],['Artificial Intelligence','bot','Trying AI tools to see what they can do.',1],['Digital Development','code','Building for the web and the digital world.'],['Technology Research','micro','Reading, comparing and digging deeper.'],['Automation','flow','Letting workflows handle the repetitive parts.'],['Global Affairs','globe','Following how the wider world connects.',1]];
+const EXPLORING=[['Android 系統與手機刷機','Learning how Android works by flashing and testing.'],['HyperOS 與系統客製化','Looking into HyperOS and how far a system can be customized.'],['AI 工具與 API 整合','Connecting AI tools and APIs to other things.'],['Discord Bot 開發','Learning to build bots for Discord.'],['網站開發','Building websites, one page at a time.'],['Make.com 工作流程自動化','Linking apps with automated workflows.'],['手機硬體與科技產品研究','Comparing hardware and researching tech products.']];
+const PROJECTS=[['Android Device Research','phone','Exploring Android phones, their hardware and what makes each one different.'],['HyperOS Exploration','cpu','Getting to know HyperOS and its customization options.'],['Discord Automation','bot','Experimenting with Discord bots and automated behavior.'],['Website Development','code','Learning web development by building and iterating.'],['Workflow Automation','flow','Connecting services with Make.com workflows.']];
+const INTRO='我是一個對科技、資訊技術及數位世界充滿好奇的人。我喜歡研究智慧型手機、Android 系統、手機刷機、系統客製化及硬體規格。除了手機之外，我也對 AI 工具、網站開發、自動化流程及資訊技術有興趣。我習慣透過實際操作理解事物，而不只是停留在理論層面。對我而言，科技不只是日常使用的工具，更是一個值得持續探索的領域。';
+const SECTIONS=[['about','About'],['names','Names'],['interests','Interests'],['exploring','Exploring'],['projects','Projects'],['philosophy','Philosophy'],['contact','Contact']];
+const MOBILE=[['about','user','About'],['names','tag','Names'],['interests','spark','Interests'],['projects','cpu','Projects'],['contact','msg','Contact']];
+const ACCENTS=[['Violet',285],['Teal',190],['Coral',28],['Moss',140]];
+// ---- render ----
+$('#h1').innerHTML='<span aria-hidden="true">'+[..."I'm"].map((c,i)=>`<span class="ch" style="--i:${i}">${c}</span>`).join('')+'<br>'+[...'Kris.'].map((c,i)=>`<span class="ch k" style="--i:${i+4}">${c}</span>`).join('')+'</span>';
+const [lead,...rest]=INTRO.split('。').filter(Boolean).map(s=>s+'。');
+$('#lead').textContent=lead;$('#rest').innerHTML=rest.map((s,i)=>rv('',160+i*90,s,'p')).join('');
+$('#links').innerHTML=SECTIONS.map(([id,l])=>`<a class="ripple" href="#${id}" data-s="${id}">${l}</a>`).join('');
+$('#bottom').innerHTML=MOBILE.map(([id,i,l])=>`<a href="#${id}" data-s="${id}"><span class="pill ripple">${ic(i)}</span><small>${l}</small></a>`).join('');
+$('#names-grid').innerHTML=NAMES.map((n,i)=>rv('',i*50,`<button class="chip spot ripple" aria-pressed="false" data-n="${i}"><span class="tick">${ic('check',16)}</span>${n}</button>`)).join('');
+$('#bento').innerHTML=INTERESTS.map(([t,i,d,w],k)=>rv(`tile spot t${k%4} ${w?'wide':''}`,(k%4)*70,`<span class="tile-icon">${ic(i,26)}</span><h3>${t}</h3><p>${d}</p>`)).join('');
+$('#trail').innerHTML=EXPLORING.map(([t,d])=>rv('ti',60,`<span class="dot" aria-hidden="true"></span><div class="tc spot"><h3>${t}</h3><p>${d}</p></div>`,'li')).join('');
+$('#projs').innerHTML=PROJECTS.map(([t,i,d],k)=>rv('proj spot',k*80,`<span class="proj-icon">${ic(i,28)}</span><h3>${t}</h3><p>${d}</p>`)).join('');
+document.querySelectorAll('[data-i]').forEach(e=>e.innerHTML=ic(e.dataset.i,+e.dataset.s||18));
+$('#yr').textContent=new Date().getFullYear();
+// ---- theme ----
+const ls={g:k=>{try{return localStorage.getItem(k)}catch{return null}},s:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
+let theme=ls.g('theme')||'dark',acc=(+ls.g('accent')||0)%ACCENTS.length;
+const apply=()=>{R.dataset.theme=theme;R.style.setProperty('--h',ACCENTS[acc][1]);$('#themeBtn').innerHTML=ic(theme=='dark'?'sun':'moon',20);$('#accentBtn').innerHTML=ic('pal',20);$('#accentBtn').title=ACCENTS[acc][0];ls.s('theme',theme);ls.s('accent',acc)};
+const smooth=f=>{R.classList.add('theming');f();apply();setTimeout(()=>R.classList.remove('theming'),600)};
+$('#themeBtn').onclick=()=>smooth(()=>theme=theme=='dark'?'light':'dark');
+$('#accentBtn').onclick=()=>smooth(()=>acc=(acc+1)%ACCENTS.length);apply();
+// ---- names ----
+$('#names-grid').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;
+ document.querySelectorAll('.chip').forEach(c=>{c.classList.toggle('sel',c===b);c.setAttribute('aria-pressed',c===b)});
+ const p=$('#call');p.className='call swap';p.innerHTML='You can call me <b></b>.';p.querySelector('b').textContent=NAMES[b.dataset.n]};
+// ---- copy ----
+const setCopy=d=>{$('#copyIc').innerHTML=ic(d?'check':'copy');$('#copyTx').textContent=d?'Copied':'Copy username';$('#copySr').textContent=d?'Username copied':''};setCopy(0);
+$('#copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText('Shanya_7z')}catch{const t=document.createElement('textarea');t.value='Shanya_7z';document.body.appendChild(t);t.select();document.execCommand('copy');t.remove()}setCopy(1);setTimeout(()=>setCopy(0),2000)};
+// ---- reveal ----
+const els=document.querySelectorAll('.reveal');
+if(rm||!('IntersectionObserver' in window))els.forEach(e=>e.classList.add('in'));
+else{const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15,rootMargin:'0px 0px -6% 0px'});els.forEach(e=>io.observe(e))}
+// ---- active section ----
+const act=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)document.querySelectorAll('[data-s]').forEach(a=>a.classList.toggle('on',a.dataset.s===e.target.id))}),{rootMargin:'-45% 0px -50% 0px'});
+SECTIONS.forEach(([id])=>act.observe(document.getElementById(id)));
+// ---- scroll vars ----
+let raf=0;const upd=()=>{raf=0;const m=R.scrollHeight-innerHeight;R.style.setProperty('--prog',m>0?scrollY/m:0);if(!rm)R.style.setProperty('--sy',Math.min(scrollY,1400))};
+addEventListener('scroll',()=>{raf||(raf=requestAnimationFrame(upd))},{passive:true});addEventListener('resize',upd);upd();
+// ---- spotlight + ripple ----
+let last=null;
+const mv=e=>{const el=e.target.closest&&e.target.closest('.spot');if(last&&last!==el)last.style.setProperty('--so',0);last=el;if(!el)return;const b=el.getBoundingClientRect();el.style.setProperty('--mx',e.clientX-b.left+'px');el.style.setProperty('--my',e.clientY-b.top+'px');el.style.setProperty('--so',1)};
+const lv=()=>{if(last){last.style.setProperty('--so',0);last=null}};
+addEventListener('pointermove',mv,{passive:true});addEventListener('pointerup',lv);addEventListener('pointercancel',lv);document.addEventListener('pointerleave',lv);
+addEventListener('pointerdown',e=>{mv(e);const el=e.target.closest&&e.target.closest('.ripple');if(!el||rm)return;const b=el.getBoundingClientRect(),s=Math.max(b.width,b.height)*2,d=document.createElement('span');d.className='rip';d.style.cssText=`width:${s}px;height:${s}px;left:${e.clientX-b.left-s/2}px;top:${e.clientY-b.top-s/2}px`;el.appendChild(d);d.addEventListener('animationend',()=>d.remove())},{passive:true});
+})();
+</script>
+</body>
+</html>
