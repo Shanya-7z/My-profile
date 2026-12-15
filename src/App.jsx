@@ -4,6 +4,7 @@ import Hero from './sections/Hero.jsx';
 import About from './sections/About.jsx';
 import Names from './sections/Names.jsx';
 import Interests from './sections/Interests.jsx';
+import PhoneJourney from './sections/PhoneJourney.jsx';
 import Exploring from './sections/Exploring.jsx';
 import Projects from './sections/Projects.jsx';
 import Philosophy from './sections/Philosophy.jsx';
@@ -35,6 +36,7 @@ export default function App() {
         <About />
         <Names />
         <Interests />
+        <PhoneJourney />
         <Exploring />
         <Projects />
         <Philosophy />

@@ -1,0 +1,353 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ChevronLeft, ChevronRight, Search, Smartphone, Star, X } from 'lucide-react';
+import Reveal from '../components/Reveal.jsx';
+import SectionHeading from '../components/SectionHeading.jsx';
+import { phoneJourney, phones } from '../data/phones.js';
+
+const roleLabel = {
+  primary: '主力機 · Primary Phone',
+  recent: '近期使用 · Recently Owned',
+  history: '探索歷程 · Phone History',
+};
+
+function PhoneImage({ phone, className }) {
+  const [failed, setFailed] = useState(false);
+  if (!phone.image || failed) {
+    return (
+      <span className="phone-noimage">
+        <Smartphone size={40} aria-hidden="true" />
+        {phone.name}
+      </span>
+    );
+  }
+  return (
+    <img
+      className={className}
+      src={phone.image}
+      alt={`${phone.name} 產品圖`}
+      loading="lazy"
+      referrerPolicy="no-referrer"
+      onError={() => setFailed(true)}
+    />
+  );
+}
+
+function SpecChips({ phone }) {
+  return (
+    <ul className="phone-spec-chips">
+      {phone.highlights.map((h) => (
+        <li key={h}>{h}</li>
+      ))}
+    </ul>
+  );
+}
+
+function PhoneDialog({ phone, onClose, onPrev, onNext }) {
+  const [zoomed, setZoomed] = useState(false);
+  const closeRef = useRef(null);
+  const dialogRef = useRef(null);
+
+  useEffect(() => {
+    setZoomed(false);
+  }, [phone.id]);
+
+  useEffect(() => {
+    closeRef.current?.focus();
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (e) => {
+      if (e.key === 'Escape') onClose();
+      if (e.key === 'ArrowLeft') onPrev();
+      if (e.key === 'ArrowRight') onNext();
+      if (e.key === 'Tab') {
+        const focusables = dialogRef.current?.querySelectorAll(
+          'button, [href], input, [tabindex]:not([tabindex="-1"])',
+        );
+        if (!focusables?.length) return;
+        const first = focusables[0];
+        const last = focusables[focusables.length - 1];
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault();
+          last.focus();
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault();
+          first.focus();
+        }
+      }
+    };
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [onClose, onPrev, onNext]);
+
+  return (
+    <div
+      className="phone-dialog-backdrop"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+    >
+      <div
+        ref={dialogRef}
+        className="phone-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-label={`${phone.name} 詳細規格`}
+      >
+        <div className="phone-dialog-grid">
+          <div className="phone-dialog-media">
+            <button
+              ref={closeRef}
+              type="button"
+              className="phone-dialog-close"
+              onClick={onClose}
+              aria-label="關閉詳細規格"
+            >
+              <X size={20} aria-hidden="true" />
+            </button>
+            {phone.image ? (
+              <img
+                src={phone.image}
+                alt={`${phone.name} 產品圖，點擊放大`}
+                className={zoomed ? 'is-zoomed' : ''}
+                referrerPolicy="no-referrer"
+                onClick={() => setZoomed((z) => !z)}
+              />
+            ) : (
+              <span className="phone-noimage">
+                <Smartphone size={56} aria-hidden="true" />
+                {phone.name}
+              </span>
+            )}
+          </div>
+
+          <div className="phone-dialog-body">
+            <span className="phone-brand">{phone.brand}</span>
+            <h3>{phone.name}</h3>
+            <span className="phone-dialog-role">{roleLabel[phone.role]}</span>
+
+            <table className="phone-spec-table">
+              <tbody>
+                {phone.specs.map(([label, value]) => (
+                  <tr key={label}>
+                    <th scope="row">{label}</th>
+                    <td>{value}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+
+            {phone.note ? <p className="phone-dialog-note">{phone.note}</p> : null}
+
+            <div className="phone-dialog-nav">
+              <button type="button" onClick={onPrev} aria-label="上一支手機">
+                <ChevronLeft size={17} aria-hidden="true" />
+                上一支
+              </button>
+              <button type="button" onClick={onNext} aria-label="下一支手機">
+                下一支
+                <ChevronRight size={17} aria-hidden="true" />
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function PhoneJourney() {
+  const [query, setQuery] = useState('');
+  const [brand, setBrand] = useState('All');
+  const [platform, setPlatform] = useState('All');
+  const [selectedId, setSelectedId] = useState(null);
+  const lastTriggerRef = useRef(null);
+
+  const brands = useMemo(
+    () => ['All', ...Array.from(new Set(phones.map((p) => p.brand)))],
+    [],
+  );
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return phones.filter((p) => {
+      if (brand !== 'All' && p.brand !== brand) return false;
+      if (platform !== 'All' && p.platform !== platform) return false;
+      if (q && !`${p.brand} ${p.name}`.toLowerCase().includes(q)) return false;
+      return true;
+    });
+  }, [query, brand, platform]);
+
+  const isFiltering = query.trim() !== '' || brand !== 'All' || platform !== 'All';
+  const featured = phones.find((p) => p.role === 'primary');
+  const recent = phones.filter((p) => p.role === 'recent');
+  const history = filtered.filter((p) => p.role === 'history');
+  const gallery = isFiltering ? filtered : history;
+
+  const selectedIndex = filtered.findIndex((p) => p.id === selectedId);
+  const selected =
+    selectedIndex >= 0 ? filtered[selectedIndex] : phones.find((p) => p.id === selectedId);
+
+  const openPhone = (phone, event) => {
+    lastTriggerRef.current = event?.currentTarget ?? null;
+    setSelectedId(phone.id);
+  };
+
+  const closePhone = () => {
+    setSelectedId(null);
+    lastTriggerRef.current?.focus?.();
+  };
+
+  const stepPhone = (dir) => {
+    const list = filtered.length ? filtered : phones;
+    const idx = list.findIndex((p) => p.id === selectedId);
+    const next = list[(idx + dir + list.length) % list.length];
+    setSelectedId(next.id);
+  };
+
+  return (
+    <section id="phones" className="section container" aria-label="My Phone Journey">
+      <SectionHeading
+        kicker={phoneJourney.kicker}
+        title={phoneJourney.title}
+        subtitle={`${phoneJourney.subtitle} ${phoneJourney.subtitleZh}`}
+      />
+
+      <Reveal className="phones-toolbar">
+        <div className="phones-search">
+          <Search size={18} aria-hidden="true" />
+          <input
+            type="search"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="搜尋型號，例如 POCO、Xperia…"
+            aria-label="搜尋手機型號"
+          />
+        </div>
+        <div className="phones-filters" role="group" aria-label="依平台篩選">
+          {['All', 'Android', 'iOS'].map((pf) => (
+            <button
+              key={pf}
+              type="button"
+              className="phone-filter-chip"
+              aria-pressed={platform === pf}
+              onClick={() => setPlatform(pf)}
+            >
+              {pf === 'All' ? '全部平台' : pf}
+            </button>
+          ))}
+        </div>
+        <div className="phones-filters" role="group" aria-label="依品牌篩選">
+          {brands.map((b) => (
+            <button
+              key={b}
+              type="button"
+              className="phone-filter-chip"
+              aria-pressed={brand === b}
+              onClick={() => setBrand(b)}
+            >
+              {b === 'All' ? '全部品牌' : b}
+            </button>
+          ))}
+        </div>
+        <span className="phones-count" aria-live="polite">
+          {filtered.length} / {phones.length} 支
+        </span>
+      </Reveal>
+
+      {!isFiltering && featured ? (
+        <>
+          <Reveal className="phone-featured">
+            <div className="phone-featured-media">
+              <PhoneImage phone={featured} />
+            </div>
+            <div className="phone-featured-body">
+              <span className="phone-badge">
+                <Star size={14} aria-hidden="true" />
+                主力機 · Primary Phone
+              </span>
+              <h3>{featured.name}</h3>
+              <p>{featured.blurb}</p>
+              <SpecChips phone={featured} />
+              <button
+                type="button"
+                className="phone-detail-btn"
+                onClick={(e) => openPhone(featured, e)}
+              >
+                查看完整規格
+                <ChevronRight size={18} aria-hidden="true" />
+              </button>
+            </div>
+          </Reveal>
+
+          <div className="phones-recent">
+            {recent.map((phone, i) => (
+              <Reveal key={phone.id} delay={i * 90}>
+                <button
+                  type="button"
+                  className={`phone-recent-card tone-${i % 2 === 0 ? 'secondary' : 'tertiary'}`}
+                  onClick={(e) => openPhone(phone, e)}
+                  aria-label={`查看 ${phone.name} 詳細規格`}
+                >
+                  <span className="phone-recent-media">
+                    <PhoneImage phone={phone} />
+                  </span>
+                  <span>
+                    <span className="phone-badge">近期使用 · Recent</span>
+                    <h3>{phone.name}</h3>
+                    <span className="phone-meta">{phone.highlights.join(' · ')}</span>
+                  </span>
+                </button>
+              </Reveal>
+            ))}
+          </div>
+        </>
+      ) : null}
+
+      <Reveal className="phones-subhead">
+        <h3>{isFiltering ? '篩選結果' : 'Phone History'}</h3>
+        <span>{isFiltering ? '符合條件的裝置' : '一路走來的探索歷程'}</span>
+      </Reveal>
+
+      {gallery.length ? (
+        <div className="phones-grid">
+          {gallery.map((phone, i) => (
+            <Reveal key={phone.id} delay={(i % 5) * 70}>
+              <button
+                type="button"
+                className="phone-card"
+                onClick={(e) => openPhone(phone, e)}
+                aria-label={`查看 ${phone.name} 詳細規格`}
+              >
+                <span className="phone-card-media">
+                  <PhoneImage phone={phone} />
+                </span>
+                <span className="phone-brand">{phone.brand}</span>
+                <h4>{phone.name}</h4>
+                <span className="phone-meta">{phone.highlights.slice(0, 2).join(' · ')}</span>
+                <span className="phone-year">
+                  {phone.releaseYear} · {phone.platform}
+                  {phone.role === 'primary' ? ' · 主力機' : ''}
+                  {phone.role === 'recent' ? ' · 近期' : ''}
+                </span>
+              </button>
+            </Reveal>
+          ))}
+        </div>
+      ) : (
+        <p className="phones-empty">沒有符合條件的手機，換個關鍵字或篩選試試。</p>
+      )}
+
+      {selected ? (
+        <PhoneDialog
+          phone={selected}
+          onClose={closePhone}
+          onPrev={() => stepPhone(-1)}
+          onNext={() => stepPhone(1)}
+        />
+      ) : null}
+    </section>
+  );
+}

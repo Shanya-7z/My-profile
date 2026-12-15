@@ -162,6 +162,7 @@ export const navItems = [
   { id: 'about', label: 'About' },
   { id: 'names', label: 'Names' },
   { id: 'interests', label: 'Interests' },
+  { id: 'phones', label: 'Phones' },
   { id: 'exploring', label: 'Exploring' },
   { id: 'projects', label: 'Projects' },
   { id: 'contact', label: 'Contact' },
