@@ -39,7 +39,7 @@ export default function BootScreen() {
         </div>
         <div className="boot-logo">
           <span className="boot-ms">Kris Chen</span>
-          <span className="boot-win">Windows<span className="boot-xp">XP</span></span>
+          <span className="boot-win">Chen<span className="boot-xp">1000</span></span>
           <span className="boot-edition">Personal Edition</span>
         </div>
         <div className="boot-bar" aria-hidden="true">
