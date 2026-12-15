@@ -308,3 +308,13 @@ html.liquid-refraction .nav-dock {
     .palette-fab{transition:none}
   }
 }
+
+/* Phone top bar: brand only — no displacement (it bent the small pill
+   into a stray ring artifact) and a firmer fill so it reads clearly. */
+@media (max-width:859px){
+  html.liquid-refraction .nav{
+    backdrop-filter:blur(14px) saturate(1.6);
+    -webkit-backdrop-filter:blur(14px) saturate(1.6);
+  }
+  .nav{--glass-fill:color-mix(in srgb,var(--md-surface-container) 72%,transparent)}
+}
