@@ -13,7 +13,7 @@ function ProjectCard({ project, delay }) {
 
   return (
     <Reveal delay={delay} className="project-card-wrap">
-      <GlassCard className="project-card">
+      <GlassCard tilt={{ max: 5, lift: -4 }} className="project-card">
         <div className="project-head">
           <div className="project-icon" aria-hidden="true">
             {Icon ? <Icon size={27} /> : null}

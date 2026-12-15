@@ -3,6 +3,7 @@ import { ChevronLeft, ChevronRight, Search, Smartphone, Star, X } from 'lucide-r
 import Reveal from '../components/Reveal.jsx';
 import SectionHeading from '../components/SectionHeading.jsx';
 import { useSpotlight } from '../components/Spotlight.jsx';
+import { mergePointerHandlers, useTilt } from '../hooks/useTilt.js';
 import { phoneJourney, phones } from '../data/phones.js';
 
 const roleLabel = {
@@ -168,8 +169,87 @@ function PhoneDialog({ phone, images, onClose, onPrev, onNext }) {
   );
 }
 
-export default function PhoneJourney() {
+function FeaturedPhone({ phone, images, onOpen }) {
   const spotlight = useSpotlight();
+  const tilt = useTilt({ max: 4, touchMax: 3, lift: -2 });
+  return (
+    <div
+      className="phone-featured glass-3 spotlight tilt"
+      {...mergePointerHandlers(spotlight, tilt)}
+    >
+      <div className="phone-featured-media">
+        <PhoneImage phone={phone} images={images} />
+      </div>
+      <div className="phone-featured-body">
+        <span className="phone-badge">
+          <Star size={14} aria-hidden="true" />
+          主力機 · Primary Phone
+        </span>
+        <h3>{phone.name}</h3>
+        <p>{phone.blurb}</p>
+        <SpecChips phone={phone} />
+        <button
+          type="button"
+          className="phone-detail-btn"
+          onClick={(e) => onOpen(phone, e)}
+        >
+          查看完整規格
+          <ChevronRight size={18} aria-hidden="true" />
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function RecentPhoneCard({ phone, images, tone, onOpen }) {
+  const spotlight = useSpotlight();
+  const tilt = useTilt({ max: 6, lift: -4 });
+  return (
+    <button
+      type="button"
+      className={`phone-recent-card spotlight glass-2 tilt tone-${tone}`}
+      {...mergePointerHandlers(spotlight, tilt)}
+      onClick={(e) => onOpen(phone, e)}
+      aria-label={`查看 ${phone.name} 詳細規格`}
+    >
+      <span className="phone-recent-media">
+        <PhoneImage phone={phone} images={images} />
+      </span>
+      <span>
+        <span className="phone-badge">近期使用 · Recent</span>
+        <h3>{phone.name}</h3>
+        <span className="phone-meta">{phone.highlights.join(' · ')}</span>
+      </span>
+    </button>
+  );
+}
+
+function HistoryPhoneCard({ phone, images, onOpen }) {
+  const tilt = useTilt({ max: 7, lift: -4 });
+  return (
+    <button
+      type="button"
+      className="phone-card glass-tonal tilt"
+      {...tilt}
+      onClick={(e) => onOpen(phone, e)}
+      aria-label={`查看 ${phone.name} 詳細規格`}
+    >
+      <span className="phone-card-media">
+        <PhoneImage phone={phone} images={images} />
+      </span>
+      <span className="phone-brand">{phone.brand}</span>
+      <h4>{phone.name}</h4>
+      <span className="phone-meta">{phone.highlights.slice(0, 2).join(' · ')}</span>
+      <span className="phone-year">
+        {phone.releaseYear} · {phone.platform}
+        {phone.role === 'primary' ? ' · 主力機' : ''}
+        {phone.role === 'recent' ? ' · 近期' : ''}
+      </span>
+    </button>
+  );
+}
+
+export default function PhoneJourney() {
   const [query, setQuery] = useState('');
   const [brand, setBrand] = useState('All');
   const [platform, setPlatform] = useState('All');
@@ -310,47 +390,19 @@ export default function PhoneJourney() {
 
       {!isFiltering && featured ? (
         <>
-          <Reveal className="phone-featured glass-3 spotlight" {...spotlight}>
-            <div className="phone-featured-media">
-              <PhoneImage phone={featured} images={images} />
-            </div>
-            <div className="phone-featured-body">
-              <span className="phone-badge">
-                <Star size={14} aria-hidden="true" />
-                主力機 · Primary Phone
-              </span>
-              <h3>{featured.name}</h3>
-              <p>{featured.blurb}</p>
-              <SpecChips phone={featured} />
-              <button
-                type="button"
-                className="phone-detail-btn"
-                onClick={(e) => openPhone(featured, e)}
-              >
-                查看完整規格
-                <ChevronRight size={18} aria-hidden="true" />
-              </button>
-            </div>
+          <Reveal>
+            <FeaturedPhone phone={featured} images={images} onOpen={openPhone} />
           </Reveal>
 
           <div className="phones-recent">
             {recent.map((phone, i) => (
               <Reveal key={phone.id} delay={i * 90}>
-                <button
-                  type="button"
-                  className={`phone-recent-card spotlight glass-2 tone-${i % 2 === 0 ? 'secondary' : 'tertiary'}`} {...spotlight}
-                  onClick={(e) => openPhone(phone, e)}
-                  aria-label={`查看 ${phone.name} 詳細規格`}
-                >
-                  <span className="phone-recent-media">
-                    <PhoneImage phone={phone} images={images} />
-                  </span>
-                  <span>
-                    <span className="phone-badge">近期使用 · Recent</span>
-                    <h3>{phone.name}</h3>
-                    <span className="phone-meta">{phone.highlights.join(' · ')}</span>
-                  </span>
-                </button>
+                <RecentPhoneCard
+                  phone={phone}
+                  images={images}
+                  tone={i % 2 === 0 ? 'secondary' : 'tertiary'}
+                  onOpen={openPhone}
+                />
               </Reveal>
             ))}
           </div>
@@ -366,24 +418,7 @@ export default function PhoneJourney() {
         <div className="phones-grid">
           {gallery.map((phone, i) => (
             <Reveal key={phone.id} delay={(i % 5) * 70}>
-              <button
-                type="button"
-                className="phone-card glass-tonal"
-                onClick={(e) => openPhone(phone, e)}
-                aria-label={`查看 ${phone.name} 詳細規格`}
-              >
-                <span className="phone-card-media">
-                  <PhoneImage phone={phone} images={images} />
-                </span>
-                <span className="phone-brand">{phone.brand}</span>
-                <h4>{phone.name}</h4>
-                <span className="phone-meta">{phone.highlights.slice(0, 2).join(' · ')}</span>
-                <span className="phone-year">
-                  {phone.releaseYear} · {phone.platform}
-                  {phone.role === 'primary' ? ' · 主力機' : ''}
-                  {phone.role === 'recent' ? ' · 近期' : ''}
-                </span>
-              </button>
+              <HistoryPhoneCard phone={phone} images={images} onOpen={openPhone} />
             </Reveal>
           ))}
         </div>

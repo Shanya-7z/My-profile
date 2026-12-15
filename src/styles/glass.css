@@ -49,7 +49,7 @@
       transparent 62%
     ),
     linear-gradient(
-      115deg,
+      calc(115deg + var(--tilt-y, 0deg) * 2),
       transparent 30%,
       var(--glass-refraction) 48%,
       transparent 62%
@@ -132,7 +132,7 @@
       transparent 60%
     ),
     linear-gradient(
-      115deg,
+      calc(115deg + var(--tilt-y, 0deg) * 2),
       color-mix(in srgb, var(--md-primary) 14%, transparent) 0%,
       transparent 34%,
       var(--glass-refraction) 50%,

@@ -515,6 +515,7 @@ export default function Music() {
               as="article"
               level={3}
               spotlight
+              tilt={{ max: 4.5, touchMax: 3.5, lift: -2 }}
               className={`music-rpc${isPlaying ? ' is-playing' : ' is-idle'}`}
               aria-live="polite"
             >

@@ -1,0 +1,32 @@
+/* HyperOS-style press/pointer tilt (see src/hooks/useTilt.js).
+   The hook springs --tilt-x/--tilt-y/--tilt-scale/--tilt-lift/--press;
+   this file only composes them into a transform. Loaded last so it wins
+   over the older CSS hover-lift transforms on the same cards — the lift
+   is now part of the spring (--tilt-lift), so hover, press and release
+   share one physical motion instead of fighting transitions. */
+
+.tilt.tilt {
+  transform:
+    perspective(900px)
+    translateY(var(--tilt-lift, 0px))
+    rotateX(var(--tilt-x, 0deg))
+    rotateY(var(--tilt-y, 0deg))
+    scale(var(--tilt-scale, 1));
+  /* Transform is driven frame-by-frame by the spring; transitioning it
+     here would double-smooth and lag. Keep the other transitions. */
+  transition:
+    box-shadow var(--md-duration-medium) var(--md-motion-standard),
+    background-color var(--md-duration-medium) var(--md-motion-standard),
+    background var(--md-duration-short) var(--md-motion-standard),
+    border-color var(--md-duration-short) var(--md-motion-standard);
+}
+
+.tilt.is-tilting {
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tilt.tilt {
+    transform: none;
+  }
+}

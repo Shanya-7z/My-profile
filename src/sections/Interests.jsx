@@ -17,7 +17,7 @@ export default function Interests() {
             const Icon = icons[interest.icon];
             return (
               <Reveal key={interest.title} delay={(i % 4) * 90}>
-                <GlassCard className={`interest-card ${tones[i % tones.length]}`}>
+                <GlassCard tilt={{ max: 7, lift: -6 }} className={`interest-card ${tones[i % tones.length]}`}>
                   <div className="interest-icon" aria-hidden="true">
                     {Icon ? <Icon size={26} /> : null}
                   </div>

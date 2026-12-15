@@ -3,12 +3,25 @@ import { AtSign, Check, Copy, ExternalLink, MessageCircle, Users } from 'lucide-
 import Reveal from '../components/Reveal.jsx';
 import SectionHeading from '../components/SectionHeading.jsx';
 import { useSpotlight } from '../components/Spotlight.jsx';
+import { mergePointerHandlers, useTilt } from '../hooks/useTilt.js';
 import { profile } from '../data/content.js';
+
+function ContactCard({ className, children }) {
+  const spotlight = useSpotlight();
+  const tilt = useTilt({ max: 5, lift: -5 });
+  return (
+    <article
+      className={`${className} tilt`}
+      {...mergePointerHandlers(spotlight, tilt)}
+    >
+      {children}
+    </article>
+  );
+}
 
 export default function Contact() {
   const [copied, setCopied] = useState(false);
   const timer = useRef(null);
-  const spotlight = useSpotlight();
 
   useEffect(() => () => window.clearTimeout(timer.current), []);
 
@@ -41,7 +54,7 @@ export default function Contact() {
         />
         <div className="contact-grid">
           <Reveal>
-            <article className="contact-card discord spotlight glass-2" {...spotlight}>
+            <ContactCard className="contact-card discord spotlight glass-2">
               <h3>
                 <MessageCircle size={26} aria-hidden="true" />
                 Discord
@@ -60,11 +73,11 @@ export default function Contact() {
               <span aria-live="polite" className="sr-only">
                 {copied ? 'Discord 使用者名稱已複製到剪貼簿' : ''}
               </span>
-            </article>
+            </ContactCard>
           </Reveal>
 
           <Reveal delay={120}>
-            <article className="contact-card threads spotlight glass-2" {...spotlight}>
+            <ContactCard className="contact-card threads spotlight glass-2">
               <h3>
                 <AtSign size={26} aria-hidden="true" />
                 Threads
@@ -81,10 +94,10 @@ export default function Contact() {
                 <ExternalLink size={18} aria-hidden="true" />
                 前往 Threads
               </a>
-            </article>
+            </ContactCard>
           </Reveal>
           <Reveal delay={240} className="contact-server-reveal">
-            <article className="contact-card server spotlight glass-3" {...spotlight}>
+            <ContactCard className="contact-card server spotlight glass-3">
               <h3>
                 <Users size={26} aria-hidden="true" />
                 Discord 伺服器
@@ -100,7 +113,7 @@ export default function Contact() {
                 <ExternalLink size={18} aria-hidden="true" />
                 加入伺服器
               </a>
-            </article>
+            </ContactCard>
           </Reveal>
         </div>
       </div>
