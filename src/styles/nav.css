@@ -272,3 +272,39 @@ html.liquid-refraction .nav-dock {
   html.liquid-refraction .nav,
   html.liquid-refraction .nav-dock { backdrop-filter: none; }
 }
+
+/* Phone palette FAB (bottom-right, above dock) */
+.palette-fab-wrap{display:none}
+@media (max-width:859px){
+  .nav-actions{display:none}
+  .palette-fab-wrap{
+    display:flex;flex-direction:column;align-items:flex-end;gap:10px;
+    position:fixed;right:max(14px,env(safe-area-inset-right,0px));
+    bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:55;
+  }
+  .palette-fab{
+    width:52px;height:52px;border-radius:50%;border:none;cursor:pointer;
+    display:grid;place-items:center;color:inherit;
+    --glass-fill:color-mix(in srgb,var(--md-surface-container) 55%,transparent);
+    --glass-fallback:var(--md-surface-container);
+    transition:transform .35s cubic-bezier(.3,1.45,.5,1);
+  }
+  .palette-fab-wrap.is-open .palette-fab{transform:rotate(20deg) scale(1.06)}
+  .palette-panel{
+    display:flex;align-items:center;gap:8px;padding:8px;border-radius:999px;
+    --glass-fill:color-mix(in srgb,var(--md-surface-container) 55%,transparent);
+    --glass-fallback:var(--md-surface-container);
+    animation:palette-in .35s cubic-bezier(.3,1.45,.5,1);
+    transform-origin:bottom right;
+  }
+  @keyframes palette-in{from{opacity:0;transform:scale(.7) translateY(10px)}to{opacity:1;transform:none}}
+  html.liquid-refraction .palette-fab,
+  html.liquid-refraction .palette-panel{
+    backdrop-filter:url('#liquid-glass-nav') blur(1.5px) saturate(1.85) brightness(1.06);
+    -webkit-backdrop-filter:blur(14px) saturate(1.6);
+  }
+  @media (prefers-reduced-motion:reduce){
+    .palette-panel{animation:none}
+    .palette-fab{transition:none}
+  }
+}

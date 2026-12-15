@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Moon, Sun } from 'lucide-react';
+import { Moon, Palette, Sun } from 'lucide-react';
 import { accents, navItems } from '../data/content.js';
 import { useActiveSection } from '../hooks/useScroll.js';
 
@@ -113,6 +113,7 @@ function NavLinks({ active, className, keepActiveInView = false }) {
 
 export default function Nav({ theme, accent, onToggleTheme, onAccentChange }) {
   const active = useActiveSection(sectionIds);
+  const [paletteOpen, setPaletteOpen] = useState(false);
 
   return (
     <>
@@ -157,6 +158,46 @@ export default function Nav({ theme, accent, onToggleTheme, onAccentChange }) {
       <nav className="nav-dock glass-2" aria-label="主要導覽">
         <NavLinks active={active} className="nav-dock-links" keepActiveInView />
       </nav>
+
+      {/* Phone palette FAB: accent + theme controls tucked into a
+          floating glass button at bottom-right, above the dock. */}
+      <div className={`palette-fab-wrap${paletteOpen ? ' is-open' : ''}`}>
+        {paletteOpen && (
+          <div className="palette-panel glass-2" role="group" aria-label="主題色與明暗">
+            <div className="accent-picker glass-tonal" role="group" aria-label="主題色">
+              {accents.map((a) => (
+                <button
+                  key={a.id}
+                  type="button"
+                  className="accent-dot"
+                  style={{ '--swatch': a.swatch }}
+                  aria-pressed={accent === a.id}
+                  aria-label={`主題色 ${a.label}`}
+                  title={a.label}
+                  onClick={() => { onAccentChange(a.id); setPaletteOpen(false); }}
+                />
+              ))}
+            </div>
+            <button
+              type="button"
+              className="icon-btn glass-tonal"
+              onClick={() => { onToggleTheme(); setPaletteOpen(false); }}
+              aria-label={theme === 'dark' ? '切換為淺色主題' : '切換為深色主題'}
+            >
+              {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
+            </button>
+          </div>
+        )}
+        <button
+          type="button"
+          className="palette-fab glass-2"
+          aria-expanded={paletteOpen}
+          aria-label="開啟調色選單"
+          onClick={() => setPaletteOpen((v) => !v)}
+        >
+          <Palette size={22} />
+        </button>
+      </div>
     </>
   );
 }
