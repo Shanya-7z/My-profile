@@ -10,9 +10,19 @@ const roleLabel = {
   history: '探索歷程 · Phone History',
 };
 
-function PhoneImage({ phone, className }) {
+// phone.image is a path like 'images/phones/poco-f8-ultra.jpg'; the actual
+// image data lives in a lazily-loaded chunk (src/data/phoneImages.js) as
+// data URIs, keyed by basename. Until that chunk loads, src is undefined
+// and the placeholder below renders inside the fixed-height media boxes.
+function resolveImageSrc(phone, images) {
+  if (!phone.image || !images) return undefined;
+  return images[phone.image.split('/').pop()];
+}
+
+function PhoneImage({ phone, images, className }) {
   const [failed, setFailed] = useState(false);
-  if (!phone.image || failed) {
+  const src = resolveImageSrc(phone, images);
+  if (!src || failed) {
     return (
       <span className="phone-noimage">
         <Smartphone size={40} aria-hidden="true" />
@@ -23,10 +33,9 @@ function PhoneImage({ phone, className }) {
   return (
     <img
       className={className}
-      src={phone.image}
+      src={src}
       alt={`${phone.name} 產品圖`}
       loading="lazy"
-      referrerPolicy="no-referrer"
       onError={() => setFailed(true)}
     />
   );
@@ -42,7 +51,8 @@ function SpecChips({ phone }) {
   );
 }
 
-function PhoneDialog({ phone, onClose, onPrev, onNext }) {
+function PhoneDialog({ phone, images, onClose, onPrev, onNext }) {
+  const src = resolveImageSrc(phone, images);
   const [zoomed, setZoomed] = useState(false);
   const closeRef = useRef(null);
   const dialogRef = useRef(null);
@@ -107,12 +117,11 @@ function PhoneDialog({ phone, onClose, onPrev, onNext }) {
             >
               <X size={20} aria-hidden="true" />
             </button>
-            {phone.image ? (
+            {src ? (
               <img
-                src={phone.image}
+                src={src}
                 alt={`${phone.name} 產品圖，點擊放大`}
                 className={zoomed ? 'is-zoomed' : ''}
-                referrerPolicy="no-referrer"
                 onClick={() => setZoomed((z) => !z)}
               />
             ) : (
@@ -163,7 +172,46 @@ export default function PhoneJourney() {
   const [brand, setBrand] = useState('All');
   const [platform, setPlatform] = useState('All');
   const [selectedId, setSelectedId] = useState(null);
+  const [images, setImages] = useState(null);
   const lastTriggerRef = useRef(null);
+  const sectionRef = useRef(null);
+
+  // Load the embedded phone images (data URIs, ~900 KB chunk) only when
+  // this section approaches the viewport, so they don't weigh down the
+  // initial page load. Placeholders show until the chunk arrives.
+  useEffect(() => {
+    let cancelled = false;
+    const load = () => {
+      import('../data/phoneImages.js')
+        .then((mod) => {
+          if (!cancelled) setImages(mod.phoneImages);
+        })
+        .catch(() => {
+          // Keep placeholders if the chunk fails to load.
+        });
+    };
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      load();
+      return () => {
+        cancelled = true;
+      };
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          observer.disconnect();
+          load();
+        }
+      },
+      { rootMargin: '600px 0px' },
+    );
+    observer.observe(el);
+    return () => {
+      cancelled = true;
+      observer.disconnect();
+    };
+  }, []);
 
   const brands = useMemo(
     () => ['All', ...Array.from(new Set(phones.map((p) => p.brand)))],
@@ -208,7 +256,7 @@ export default function PhoneJourney() {
   };
 
   return (
-    <section id="phones" className="section container" aria-label="My Phone Journey">
+    <section ref={sectionRef} id="phones" className="section container" aria-label="My Phone Journey">
       <SectionHeading
         kicker={phoneJourney.kicker}
         title={phoneJourney.title}
@@ -261,7 +309,7 @@ export default function PhoneJourney() {
         <>
           <Reveal className="phone-featured">
             <div className="phone-featured-media">
-              <PhoneImage phone={featured} />
+              <PhoneImage phone={featured} images={images} />
             </div>
             <div className="phone-featured-body">
               <span className="phone-badge">
@@ -292,7 +340,7 @@ export default function PhoneJourney() {
                   aria-label={`查看 ${phone.name} 詳細規格`}
                 >
                   <span className="phone-recent-media">
-                    <PhoneImage phone={phone} />
+                    <PhoneImage phone={phone} images={images} />
                   </span>
                   <span>
                     <span className="phone-badge">近期使用 · Recent</span>
@@ -322,7 +370,7 @@ export default function PhoneJourney() {
                 aria-label={`查看 ${phone.name} 詳細規格`}
               >
                 <span className="phone-card-media">
-                  <PhoneImage phone={phone} />
+                  <PhoneImage phone={phone} images={images} />
                 </span>
                 <span className="phone-brand">{phone.brand}</span>
                 <h4>{phone.name}</h4>
@@ -343,6 +391,7 @@ export default function PhoneJourney() {
       {selected ? (
         <PhoneDialog
           phone={selected}
+          images={images}
           onClose={closePhone}
           onPrev={() => stepPhone(-1)}
           onNext={() => stepPhone(1)}

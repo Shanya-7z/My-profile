@@ -17,13 +17,35 @@ npm run preview  # 預覽 build 結果
 ```
 src/
   components/   Nav、Reveal、SectionHeading、Spotlight、icons
-  sections/     Hero、About、Names、Interests、Exploring、Projects、Philosophy、Contact
+  sections/     Hero、About、Names、Interests、PhoneJourney、Exploring、Projects、
+                Philosophy、Contact
   data/         content.js — 所有文字內容（改內容只改這裡）
+                phones.js — My Phone Journey 的手機清單與規格
+                phoneImages.js — 自動產生的手機圖 data URI（勿手改，見下方）
   hooks/        useTheme、useScroll（進度條 + 目前區塊）
-  styles/       tokens.css（MD3 設計 token）、base.css、nav.css、hero.css、sections.css
-public/         favicon.svg
+  styles/       tokens.css（MD3 設計 token）、base.css、nav.css、hero.css、sections.css、
+                phones.css
+public/         favicon.svg、images/phones/（手機圖原始檔）
+scripts/        gen-phone-images.mjs
 .github/workflows/deploy.yml   GitHub Pages 自動部署
 ```
+
+## 手機圖片（My Phone Journey）
+
+手機圖的原始檔放在 `public/images/phones/`，是圖片的唯一來源（source of truth）。
+但部署用的 GitHub push 工具只能推 UTF-8 文字檔，二進位圖片無法直接 commit，
+所以網站實際載入的是 `src/data/phoneImages.js` 裡內嵌的 base64 data URI。
+這個檔案由腳本產生，並在捲動接近手機區塊時才 lazy-load，不影響首屏載入。
+
+新增或更換 `public/images/phones/` 裡的圖片後，重新產生即可：
+
+```bash
+node scripts/gen-phone-images.mjs
+npm run build
+```
+
+`src/data/phones.js` 裡每支手機的 `image` 欄位只需要填檔名路徑
+（例如 `images/phones/poco-f8-ultra.jpg`），元件會用檔名對應到 data URI。
 
 ## GitHub Pages 部署
 
