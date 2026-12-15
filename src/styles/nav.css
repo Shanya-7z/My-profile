@@ -131,7 +131,8 @@
   color: var(--md-on-primary-container);
 }
 
-.nav-links:not(:has(.nav-lens.is-ready)) .nav-link.is-active {
+.nav-links:not(:has(.nav-lens.is-ready)) .nav-link.is-active,
+.nav-dock-links:not(:has(.nav-lens.is-ready)) .nav-link.is-active {
   background:
     linear-gradient(165deg, var(--glass-sheen), transparent 55%),
     color-mix(in srgb, var(--md-primary-container) 82%, transparent);
@@ -209,8 +210,56 @@
 /* Chromium-only SVG displacement refraction on the nav bar itself.
    The class is set by the inline script in index.html; without it
    (Safari/Firefox) the .glass-2 blur material above stands. */
-html.liquid-refraction .nav {
+html.liquid-refraction .nav,
+html.liquid-refraction .nav-dock {
   backdrop-filter: url('#liquid-glass-nav') blur(1px) saturate(1.85) brightness(1.07);
+}
+
+/* ---------- Phone dock ----------
+   Below desktop widths the top bar keeps brand + theme controls, and
+   section navigation moves to a floating glass dock at the bottom —
+   same sliding lens, thumb-reachable, sideways-scrollable so all nine
+   sections fit. The lens lives inside the scrolled strip, so its
+   translateX math is identical to the desktop bar. */
+.nav-dock { display: none; }
+
+@media (max-width: 859px) {
+  .nav-dock {
+    display: block;
+    position: fixed;
+    left: max(12px, env(safe-area-inset-left, 0px));
+    right: max(12px, env(safe-area-inset-right, 0px));
+    bottom: calc(12px + env(safe-area-inset-bottom, 0px));
+    z-index: 50;
+    padding: 6px;
+    border-radius: var(--md-radius-full);
+    --glass-fill: color-mix(in srgb, var(--md-surface-container) 62%, transparent);
+    --glass-fallback: var(--md-surface-container);
+  }
+
+  .nav-dock-links {
+    display: flex;
+    gap: 2px;
+    position: relative;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    /* Fade the strip edges so clipped labels read as scrollable. */
+    mask-image: linear-gradient(90deg, transparent, #000 18px, #000 calc(100% - 18px), transparent);
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 18px, #000 calc(100% - 18px), transparent);
+  }
+  .nav-dock-links::-webkit-scrollbar { display: none; }
+
+  .nav-dock .nav-link {
+    flex: none;
+    padding: 10px 14px;
+    font-size: 0.9rem;
+    white-space: nowrap;
+  }
+
+  /* Keep the footer reachable above the floating dock. */
+  body { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -220,5 +269,6 @@ html.liquid-refraction .nav {
 
 @media (prefers-reduced-transparency: reduce) {
   .nav-lens { backdrop-filter: none; -webkit-backdrop-filter: none; }
-  html.liquid-refraction .nav { backdrop-filter: none; }
+  html.liquid-refraction .nav,
+  html.liquid-refraction .nav-dock { backdrop-filter: none; }
 }

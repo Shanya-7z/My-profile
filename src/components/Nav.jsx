@@ -5,8 +5,13 @@ import { useActiveSection } from '../hooks/useScroll.js';
 
 const sectionIds = navItems.map((item) => item.id);
 
-export default function Nav({ theme, accent, onToggleTheme, onAccentChange }) {
-  const active = useActiveSection(sectionIds);
+// One set of section links with its own sliding glass lens. Rendered
+// twice: inline in the top bar on wide screens, and as a floating
+// bottom dock on phones (the other copy is display:none, so assistive
+// tech only ever sees one). The dock scrolls sideways; its lens rides
+// inside the scrolled content, so it slides exactly like the desktop
+// one, and the active item is kept in view as sections change.
+function NavLinks({ active, className, keepActiveInView = false }) {
   // The glass lens follows hover/focus while interacting and settles
   // back onto the active section afterwards.
   const [engaged, setEngaged] = useState(null);
@@ -58,72 +63,100 @@ export default function Nav({ theme, accent, onToggleTheme, onAccentChange }) {
     };
   }, [measure]);
 
+  // Dock only: when scrolling the page moves the active section, glide
+  // the dock sideways so the lens never slides out of sight.
+  useEffect(() => {
+    if (!keepActiveInView) return;
+    const container = linksRef.current;
+    const el = linkRefs.current.get(active);
+    if (!container || !el || container.scrollWidth <= container.clientWidth) return;
+    const left = el.offsetLeft - (container.clientWidth - el.offsetWidth) / 2;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    container.scrollTo({ left, behavior: reduced ? 'auto' : 'smooth' });
+  }, [active, keepActiveInView]);
+
   return (
-    <div className="nav-wrap">
-      <nav className="nav glass-2" aria-label="主要導覽">
-        <a className="nav-brand" href="#top" aria-label="回到頂部">
-          <span className="nav-brand-mark" aria-hidden="true">K</span>
-          <span>Kris Chen</span>
-        </a>
-
-        <div
-          className="nav-links"
-          ref={linksRef}
-          onMouseLeave={() => setEngaged(null)}
+    <div
+      className={className}
+      ref={linksRef}
+      onMouseLeave={() => setEngaged(null)}
+    >
+      <span
+        className={`nav-lens${lens?.ready ? ' is-ready' : ''}${moving ? ' is-moving' : ''}`}
+        style={
+          lens
+            ? { transform: `translateX(${lens.x}px)`, width: `${lens.width}px` }
+            : undefined
+        }
+        aria-hidden="true"
+      />
+      {navItems.map((item) => (
+        <a
+          key={item.id}
+          href={`#${item.id}`}
+          ref={(el) => {
+            if (el) linkRefs.current.set(item.id, el);
+            else linkRefs.current.delete(item.id);
+          }}
+          className={`nav-link${active === item.id ? ' is-active' : ''}`}
+          aria-current={active === item.id ? 'true' : undefined}
+          onMouseEnter={() => setEngaged(item.id)}
+          onFocus={() => setEngaged(item.id)}
+          onBlur={() => setEngaged(null)}
         >
-          <span
-            className={`nav-lens${lens?.ready ? ' is-ready' : ''}${moving ? ' is-moving' : ''}`}
-            style={
-              lens
-                ? { transform: `translateX(${lens.x}px)`, width: `${lens.width}px` }
-                : undefined
-            }
-            aria-hidden="true"
-          />
-          {navItems.map((item) => (
-            <a
-              key={item.id}
-              href={`#${item.id}`}
-              ref={(el) => {
-                if (el) linkRefs.current.set(item.id, el);
-                else linkRefs.current.delete(item.id);
-              }}
-              className={`nav-link${active === item.id ? ' is-active' : ''}`}
-              aria-current={active === item.id ? 'true' : undefined}
-              onMouseEnter={() => setEngaged(item.id)}
-              onFocus={() => setEngaged(item.id)}
-              onBlur={() => setEngaged(null)}
-            >
-              {item.label}
-            </a>
-          ))}
-        </div>
-
-        <div className="nav-actions">
-          <div className="accent-picker glass-tonal" role="group" aria-label="主題色">
-            {accents.map((a) => (
-              <button
-                key={a.id}
-                type="button"
-                className="accent-dot"
-                style={{ '--swatch': a.swatch }}
-                aria-pressed={accent === a.id}
-                aria-label={`主題色 ${a.label}`}
-                title={a.label}
-                onClick={() => onAccentChange(a.id)}
-              />
-            ))}
-          </div>
-          <button
-            type="button"
-            className="icon-btn glass-tonal"
-            onClick={onToggleTheme}
-            aria-label={theme === 'dark' ? '切換為淺色主題' : '切換為深色主題'}
-          >
-            {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
-          </button>
-        </div>
-      </nav>
+          {item.label}
+        </a>
+      ))}
     </div>
+  );
+}
+
+export default function Nav({ theme, accent, onToggleTheme, onAccentChange }) {
+  const active = useActiveSection(sectionIds);
+
+  return (
+    <>
+      <div className="nav-wrap">
+        <nav className="nav glass-2" aria-label="主要導覽">
+          <a className="nav-brand" href="#top" aria-label="回到頂部">
+            <span className="nav-brand-mark" aria-hidden="true">K</span>
+            <span>Kris Chen</span>
+          </a>
+
+          <NavLinks active={active} className="nav-links" />
+
+          <div className="nav-actions">
+            <div className="accent-picker glass-tonal" role="group" aria-label="主題色">
+              {accents.map((a) => (
+                <button
+                  key={a.id}
+                  type="button"
+                  className="accent-dot"
+                  style={{ '--swatch': a.swatch }}
+                  aria-pressed={accent === a.id}
+                  aria-label={`主題色 ${a.label}`}
+                  title={a.label}
+                  onClick={() => onAccentChange(a.id)}
+                />
+              ))}
+            </div>
+            <button
+              type="button"
+              className="icon-btn glass-tonal"
+              onClick={onToggleTheme}
+              aria-label={theme === 'dark' ? '切換為淺色主題' : '切換為深色主題'}
+            >
+              {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
+            </button>
+          </div>
+        </nav>
+      </div>
+
+      {/* Phone dock: same sliding lens, floating at the bottom where
+          thumbs live. Hidden at desktop widths. */}
+      <nav className="nav-dock glass-2" aria-label="主要導覽">
+        <NavLinks active={active} className="nav-dock-links" keepActiveInView />
+      </nav>
+    </>
   );
 }
