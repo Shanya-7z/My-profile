@@ -48,6 +48,18 @@
   animation: hero-float 11s var(--md-motion-standard) infinite alternate;
 }
 
+/* Light theme: the near-white border + pale fill read as a hard-edged
+   rectangle where the arch is clipped. Drop the border, fade the mask
+   much earlier and soften with blur so no straight edge survives. */
+:root[data-theme='light'] .hero-shape-arch {
+  border-color: transparent;
+  box-shadow: inset 0 0 80px var(--glass-inner-glow);
+  -webkit-mask-image: radial-gradient(ellipse 88% 88% at 30% 42%, black 34%, transparent 66%);
+  mask-image: radial-gradient(ellipse 88% 88% at 30% 42%, black 34%, transparent 66%);
+  filter: blur(3px);
+  opacity: 0.72;
+}
+
 .hero-shape-blob {
   width: min(30vw, 260px);
   aspect-ratio: 1;
@@ -226,7 +238,19 @@
 
 @media (max-width: 640px) {
   .hero-shape-arch { right: -22vw; top: 8%; opacity: 0.6; }
-  .hero-shape-blob { right: -8vw; bottom: 10%; }
+  /* Light theme: the near-white border + pale fill read as a hard-edged
+   rectangle where the arch is clipped. Drop the border, fade the mask
+   much earlier and soften with blur so no straight edge survives. */
+:root[data-theme='light'] .hero-shape-arch {
+  border-color: transparent;
+  box-shadow: inset 0 0 80px var(--glass-inner-glow);
+  -webkit-mask-image: radial-gradient(ellipse 88% 88% at 30% 42%, black 34%, transparent 66%);
+  mask-image: radial-gradient(ellipse 88% 88% at 30% 42%, black 34%, transparent 66%);
+  filter: blur(3px);
+  opacity: 0.72;
+}
+
+.hero-shape-blob { right: -8vw; bottom: 10%; }
   .hero-shape-ring { display: none; }
   /* Dot sat right behind the eyebrow badge pill at this width */
   .hero-shape-dot { display: none; }

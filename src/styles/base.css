@@ -178,6 +178,26 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   opacity: 1;
 }
 
+/* Light theme: a white/pink veil over pale cards kills text contrast.
+   Use a faint accent tint instead and cap the layer opacity. */
+:root[data-theme='light'] .spotlight::before {
+  background:
+    radial-gradient(
+      180px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+      color-mix(in srgb, var(--md-primary) 7%, transparent),
+      transparent 62%
+    ),
+    radial-gradient(
+      380px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+      color-mix(in srgb, var(--md-primary) 8%, transparent),
+      transparent 65%
+    );
+}
+:root[data-theme='light'] .spotlight.is-spotlit::before,
+:root[data-theme='light'] .spotlight:focus-within::before {
+  opacity: 0.6;
+}
+
 /* ---------- Buttons / chips ---------- */
 .btn {
   display: inline-flex;

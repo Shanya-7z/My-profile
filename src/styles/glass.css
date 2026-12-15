@@ -58,6 +58,24 @@
   transition: opacity var(--md-duration-medium) var(--md-motion-standard);
 }
 
+/* Light theme: keep the specular layer barely-there so it cannot
+   stack with the spotlight into a text-washing veil. */
+:root[data-theme='light'] .glass-1::after,
+:root[data-theme='light'] .glass-2::after,
+:root[data-theme='light'] .glass-3::after,
+:root[data-theme='light'] .glass-tonal::after {
+  opacity: 0.18;
+}
+:root[data-theme='light'] .glass-1.is-spotlit::after,
+:root[data-theme='light'] .glass-2.is-spotlit::after,
+:root[data-theme='light'] .glass-3.is-spotlit::after,
+:root[data-theme='light'] .glass-tonal.is-spotlit::after,
+:root[data-theme='light'] .glass-1:focus-within::after,
+:root[data-theme='light'] .glass-2:focus-within::after,
+:root[data-theme='light'] .glass-3:focus-within::after {
+  opacity: 0.3;
+}
+
 .glass-1.is-spotlit::after,
 .glass-2.is-spotlit::after,
 .glass-3.is-spotlit::after,
