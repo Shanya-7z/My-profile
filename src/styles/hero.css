@@ -54,10 +54,10 @@
 :root[data-theme='light'] .hero-shape-arch {
   border-color: transparent;
   box-shadow: inset 0 0 80px var(--glass-inner-glow);
-  -webkit-mask-image: radial-gradient(ellipse 88% 88% at 30% 42%, black 34%, transparent 66%);
-  mask-image: radial-gradient(ellipse 88% 88% at 30% 42%, black 34%, transparent 66%);
-  filter: blur(3px);
-  opacity: 0.72;
+  -webkit-mask-image: radial-gradient(ellipse 58% 58% at 56% 42%, black 26%, transparent 64%);
+  mask-image: radial-gradient(ellipse 58% 58% at 56% 42%, black 26%, transparent 64%);
+  filter: blur(6px);
+  opacity: 0.55;
 }
 
 .hero-shape-blob {
@@ -244,10 +244,10 @@
 :root[data-theme='light'] .hero-shape-arch {
   border-color: transparent;
   box-shadow: inset 0 0 80px var(--glass-inner-glow);
-  -webkit-mask-image: radial-gradient(ellipse 88% 88% at 30% 42%, black 34%, transparent 66%);
-  mask-image: radial-gradient(ellipse 88% 88% at 30% 42%, black 34%, transparent 66%);
-  filter: blur(3px);
-  opacity: 0.72;
+  -webkit-mask-image: radial-gradient(ellipse 58% 58% at 56% 42%, black 26%, transparent 64%);
+  mask-image: radial-gradient(ellipse 58% 58% at 56% 42%, black 26%, transparent 64%);
+  filter: blur(6px);
+  opacity: 0.55;
 }
 
 .hero-shape-blob { right: -8vw; bottom: 10%; }
