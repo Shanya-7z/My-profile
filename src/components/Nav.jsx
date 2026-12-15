@@ -23,6 +23,7 @@ function NavLinks({ active, className, keepActiveInView = false }) {
   const lensRef = useRef(null);
 
   const targetId = engaged ?? active;
+  useEffect(() => { setEngaged(null); }, [active]);
 
   const measure = useCallback(() => {
     const container = linksRef.current;
@@ -101,7 +102,8 @@ function NavLinks({ active, className, keepActiveInView = false }) {
           }}
           className={`nav-link${active === item.id ? ' is-active' : ''}`}
           aria-current={active === item.id ? 'true' : undefined}
-          onMouseEnter={() => setEngaged(item.id)}
+          onMouseEnter={() => { if (window.matchMedia('(hover: hover)').matches) setEngaged(item.id); }}
+          onClick={() => setEngaged(null)}
           onFocus={() => setEngaged(item.id)}
           onBlur={() => setEngaged(null)}
         >
