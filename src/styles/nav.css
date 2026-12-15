@@ -177,7 +177,7 @@
 }
 
 @media (max-width: 520px) {
-  .nav-brand span { display: none; }
+  .nav-brand span:not(.nav-brand-mark) { display: none; }
   .nav-brand { padding-right: 6px; }
 }
 
