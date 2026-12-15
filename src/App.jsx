@@ -1,5 +1,6 @@
 import { ArrowUp } from 'lucide-react';
 import Nav from './components/Nav.jsx';
+import BootScreen from './components/BootScreen.jsx';
 import Hero from './sections/Hero.jsx';
 import About from './sections/About.jsx';
 import Names from './sections/Names.jsx';
@@ -21,6 +22,7 @@ export default function App() {
 
   return (
     <>
+      <BootScreen />
       <div
         className="scroll-progress"
         style={{ transform: `scaleX(${progress})` }}

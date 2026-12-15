@@ -263,3 +263,49 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   }
   .reveal { opacity: 1; transform: none; }
 }
+
+/* ---------- XP boot screen ---------- */
+.boot-screen{
+  position:fixed;inset:0;z-index:200;background:#000;color:#fff;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  font-family:Tahoma,Verdana,sans-serif;cursor:pointer;
+  transition:opacity .55s ease;
+}
+.boot-screen.is-fading{opacity:0;pointer-events:none}
+.boot-center{display:flex;flex-direction:column;align-items:center;gap:26px}
+.boot-flag{
+  display:grid;grid-template-columns:1fr 1fr;gap:4px;width:92px;height:74px;
+  transform:perspective(300px) rotateY(-18deg) skewY(-4deg);
+}
+.boot-flag span{border-radius:3px}
+.boot-flag .f-r{background:linear-gradient(135deg,#ff7b54,#e81123)}
+.boot-flag .f-g{background:linear-gradient(135deg,#a4e33c,#3da33d)}
+.boot-flag .f-b{background:linear-gradient(135deg,#4fc3f7,#1565c0)}
+.boot-flag .f-y{background:linear-gradient(135deg,#ffe082,#f9a825)}
+.boot-logo{display:flex;flex-direction:column;align-items:center;line-height:1.05}
+.boot-ms{font-size:.95rem;letter-spacing:.35em;text-transform:uppercase;color:#cfd8dc}
+.boot-win{font-size:3.4rem;font-weight:700;letter-spacing:-.02em}
+.boot-xp{color:#f26522;font-size:2rem;vertical-align:super;margin-left:6px}
+.boot-edition{font-size:1.05rem;letter-spacing:.28em;text-transform:uppercase;color:#b0bec5;margin-top:4px}
+.boot-bar{
+  width:230px;height:22px;border:2px solid #8a8d91;border-radius:6px;
+  overflow:hidden;position:relative;background:#000;
+}
+.boot-blocks{
+  position:absolute;top:3px;left:-70px;display:flex;gap:3px;
+  animation:boot-slide 1.15s linear infinite;
+}
+.boot-blocks span{
+  width:14px;height:12px;border-radius:2px;
+  background:linear-gradient(180deg,#b7e3ff,#3d8bff 55%,#1b5fd9);
+}
+@keyframes boot-slide{to{transform:translateX(340px)}}
+.boot-footer{
+  position:absolute;bottom:26px;left:0;right:0;
+  display:flex;justify-content:space-between;padding:0 28px;
+  font-size:.85rem;color:#90a4ae;
+}
+.boot-skip{opacity:.7}
+@keyframes hero-pop{from{opacity:0;transform:translateY(26px) scale(.985)}to{opacity:1;transform:none}}
+main{animation:hero-pop .7s cubic-bezier(.3,1.25,.45,1) 2.35s backwards}
+@media (prefers-reduced-motion:reduce){main{animation:none}}
