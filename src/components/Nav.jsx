@@ -36,7 +36,13 @@ function NavLinks({ active, className, keepActiveInView = false }) {
       return;
     }
     const prev = lensRef.current;
-    const next = { x: el.offsetLeft, width: el.offsetWidth, ready: true };
+    const cRect = container.getBoundingClientRect();
+    const eRect = el.getBoundingClientRect();
+    const next = {
+      x: eRect.left - cRect.left + container.scrollLeft,
+      width: eRect.width,
+      ready: true,
+    };
     if (prev?.ready && (prev.x !== next.x || prev.width !== next.width)) {
       // Brief squash while travelling sells the liquid stretch.
       setMoving(true);
