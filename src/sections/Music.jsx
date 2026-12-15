@@ -141,6 +141,57 @@ function lookupCover(meta) {
   return coverCache.get(key);
 }
 
+
+/* ---- Playback session persistence ----
+   ListenBrainz playing-now expires when a track ends, and repeat-one
+   looping in Metrolist may not resend it, so the card used to drop out
+   of the playing state mid-loop. It also reset the elapsed timer on
+   every page refresh. We persist the session (track + first-seen time)
+   in localStorage: refresh restores the timer, progress is shown
+   modulo the track duration (loop-aware), and a grace window keeps
+   the playing state alive while playing-now is silent. */
+const SESSION_KEY = 'kris-now-playing';
+const SESSION_MAX_AGE_MS = 2 * 60 * 60 * 1000;
+const GRACE_MIN_MS = 10 * 60 * 1000;
+
+function sameTrack(a, b) {
+  return Boolean(
+    a && b && a.track_name === b.track_name && a.artist_name === b.artist_name,
+  );
+}
+
+function loadSession() {
+  try {
+    const raw = localStorage.getItem(SESSION_KEY);
+    if (!raw) return null;
+    const s = JSON.parse(raw);
+    if (!s?.track_name || !s?.artist_name || !s?.firstSeenAt) return null;
+    if (Date.now() - s.firstSeenAt > SESSION_MAX_AGE_MS) return null;
+    return s;
+  } catch {
+    return null;
+  }
+}
+
+function saveSession(session) {
+  try {
+    if (session) localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+    else localStorage.removeItem(SESSION_KEY);
+  } catch { /* storage unavailable: session lives in memory only */ }
+}
+
+function graceMs(session) {
+  return Math.max((session?.duration_ms ?? 0) * 2, GRACE_MIN_MS);
+}
+
+function sessionInGrace(session, now = Date.now()) {
+  return Boolean(
+    session &&
+      now - session.firstSeenAt < SESSION_MAX_AGE_MS &&
+      now - session.lastConfirmedAt < graceMs(session),
+  );
+}
+
 function formatClock(ms) {
   const total = Math.max(0, Math.floor(ms / 1000));
   const m = Math.floor(total / 60);
@@ -228,23 +279,49 @@ export default function Music() {
   const [nowPlaying, setNowPlaying] = useState(null); // track_metadata | null
   const [recent, setRecent] = useState([]);
   const [status, setStatus] = useState('loading'); // loading | ok | error
-  const [detectedAt, setDetectedAt] = useState(null);
+  const [session, setSession] = useState(loadSession);
   const [tick, setTick] = useState(() => Date.now());
   const sectionRef = useRef(null);
   const visibleRef = useRef(false);
   const playingKeyRef = useRef(null);
+  const sessionRef = useRef(session);
+
+  const updateSession = useCallback((next) => {
+    sessionRef.current = next;
+    saveSession(next);
+    setSession(next);
+  }, []);
 
   const fetchRecent = useCallback(async () => {
     try {
       const res = await fetch(`${API}/${listenBrainzUser}/listens?count=${recentCount}`);
       if (!res.ok) throw new Error(String(res.status));
       const data = await res.json();
-      setRecent(data?.payload?.listens ?? []);
+      const listens = data?.payload?.listens ?? [];
+      setRecent(listens);
       setStatus('ok');
+      // Session bookkeeping against the newest listen: a different
+      // track that started after our session began ends the session;
+      // the same track scrobbled again (a loop restart) extends it.
+      const current = sessionRef.current;
+      const newest = listens[0];
+      if (current && newest) {
+        const newestMeta = newest.track_metadata;
+        const newestStart = (newest.listened_at ?? 0) * 1000;
+        if (sameTrack(newestMeta, current)) {
+          if (newestStart > current.lastConfirmedAt) {
+            updateSession({ ...current, lastConfirmedAt: newestStart });
+          }
+        } else if (newestStart >= current.firstSeenAt) {
+          updateSession(null);
+        }
+      }
+      return listens;
     } catch {
       setStatus((s) => (s === 'ok' ? s : 'error'));
+      return null;
     }
-  }, []);
+  }, [updateSession]);
 
   const fetchPlaying = useCallback(async () => {
     try {
@@ -253,9 +330,50 @@ export default function Music() {
       const data = await res.json();
       const meta = data?.payload?.listens?.[0]?.track_metadata ?? null;
       const key = trackKey(meta);
-      if (key !== playingKeyRef.current) {
-        playingKeyRef.current = key;
-        setDetectedAt(key ? Date.now() : null);
+      const changed = key !== playingKeyRef.current;
+      playingKeyRef.current = key;
+      const now = Date.now();
+      if (meta) {
+        const stored = sessionRef.current;
+        if (
+          sameTrack(stored, meta) &&
+          now - stored.firstSeenAt < SESSION_MAX_AGE_MS
+        ) {
+          // Same session (incl. after a refresh): keep the original
+          // start so the timer continues instead of resetting.
+          updateSession({
+            ...stored,
+            release_name: meta.release_name ?? stored.release_name,
+            duration_ms:
+              meta.additional_info?.duration_ms ?? stored.duration_ms,
+            lastConfirmedAt: now,
+          });
+        } else {
+          // New track: infer the real start from the newest listen
+          // when it matches and is still inside the duration window.
+          const listens = changed ? await fetchRecent() : null;
+          const durationMs = meta.additional_info?.duration_ms;
+          let firstSeenAt = now;
+          const newest = listens?.[0];
+          if (newest && sameTrack(newest.track_metadata, meta) && durationMs) {
+            const start = (newest.listened_at ?? 0) * 1000;
+            if (start > 0 && now - start >= 0 && now - start < durationMs) {
+              firstSeenAt = start;
+            }
+          }
+          updateSession({
+            track_name: meta.track_name,
+            artist_name: meta.artist_name,
+            release_name: meta.release_name ?? null,
+            duration_ms: durationMs ?? null,
+            firstSeenAt,
+            lastConfirmedAt: now,
+          });
+        }
+        if (changed) fetchRecent();
+      } else if (changed) {
+        // Playing-now went silent: keep the session for the loop
+        // grace window; refresh recents to spot a newer track.
         fetchRecent();
       }
       setNowPlaying(meta);
@@ -263,7 +381,7 @@ export default function Music() {
     } catch {
       setStatus((s) => (s === 'ok' ? s : 'error'));
     }
-  }, [fetchRecent]);
+  }, [fetchRecent, updateSession]);
 
   // Initial load + poll playing-now only while the section is on screen
   // and the tab is visible.
@@ -295,19 +413,42 @@ export default function Music() {
     };
   }, [fetchPlaying, fetchRecent]);
 
-  // 1s ticker for the elapsed counter, only while something is playing.
+  // 1s ticker for the elapsed counter while playing or in loop grace.
   useEffect(() => {
-    if (!nowPlaying) return undefined;
+    if (!nowPlaying && !session) return undefined;
     const timer = setInterval(() => setTick(Date.now()), 1000);
     return () => clearInterval(timer);
-  }, [nowPlaying]);
+  }, [nowPlaying, session]);
 
-  const isPlaying = Boolean(nowPlaying);
-  const displayMeta = nowPlaying ?? recent[0]?.track_metadata ?? null;
-  const durationMs = nowPlaying?.additional_info?.duration_ms;
-  const elapsedMs = detectedAt ? tick - detectedAt : 0;
-  const progress =
-    isPlaying && durationMs ? Math.min(elapsedMs / durationMs, 1) : null;
+  // Expire the session once the grace window (or max age) passes with
+  // no confirmation, so the card falls back to LAST PLAYED.
+  useEffect(() => {
+    if (session && !nowPlaying && !sessionInGrace(session, tick)) {
+      updateSession(null);
+    }
+  }, [session, nowPlaying, tick, updateSession]);
+
+  const inGrace = !nowPlaying && sessionInGrace(session, tick);
+  const isPlaying = Boolean(nowPlaying) || inGrace;
+  const sessionMeta = session
+    ? {
+        track_name: session.track_name,
+        artist_name: session.artist_name,
+        release_name: session.release_name,
+      }
+    : null;
+  const displayMeta =
+    nowPlaying ?? (inGrace ? sessionMeta : recent[0]?.track_metadata) ?? null;
+  const durationMs =
+    nowPlaying?.additional_info?.duration_ms ?? session?.duration_ms ?? null;
+  // Elapsed counts from the persisted session start (survives refresh)
+  // and wraps modulo the duration so repeat-one loops stay sensible.
+  const elapsedRawMs =
+    session && sameTrack(session, displayMeta)
+      ? Math.max(0, tick - session.firstSeenAt)
+      : 0;
+  const elapsedMs = durationMs ? elapsedRawMs % durationMs : elapsedRawMs;
+  const progress = isPlaying && durationMs ? elapsedMs / durationMs : null;
 
   return (
     <section className="section" id="music" aria-label="Now Playing" ref={sectionRef}>
