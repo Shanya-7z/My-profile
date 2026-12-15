@@ -324,3 +324,9 @@ html.liquid-refraction .nav-dock {
   .nav{padding:5px}
   .nav-brand{padding:0}
 }
+
+/* Phone: top bar retired — dock + palette FAB carry navigation,
+   brand lives in the hero. Avoids the lone-K pill artifact. */
+@media (max-width:859px){
+  .nav-wrap{display:none}
+}
