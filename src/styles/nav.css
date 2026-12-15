@@ -19,7 +19,7 @@
   max-width: calc(100vw - 24px);
   padding: 8px;
   border-radius: var(--md-radius-full);
-  --glass-fill: color-mix(in srgb, var(--md-surface-container) 68%, transparent);
+  --glass-fill: color-mix(in srgb, var(--md-surface-container) 46%, transparent);
   --glass-fallback: var(--md-surface-container);
   transition: background-color var(--md-duration-medium) var(--md-motion-standard);
 }
@@ -210,7 +210,7 @@
    The class is set by the inline script in index.html; without it
    (Safari/Firefox) the .glass-2 blur material above stands. */
 html.liquid-refraction .nav {
-  backdrop-filter: url('#liquid-glass-nav') blur(4px) saturate(1.6);
+  backdrop-filter: url('#liquid-glass-nav') blur(1px) saturate(1.85) brightness(1.07);
 }
 
 @media (prefers-reduced-motion: reduce) {

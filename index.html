@@ -25,8 +25,6 @@
         }
       })();
     </script>
-    <script type="module" crossorigin src="./assets/index-Co8KsCGs.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-qpgbnDMU.css">
   </head>
   <body>
     <!-- Liquid Glass refraction filters (SVG displacement). Only applied
@@ -35,15 +33,24 @@
          browsers keep the plain blur material from glass.css. -->
     <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
       <defs>
-        <filter id="liquid-glass" x="-5%" y="-5%" width="110%" height="110%" color-interpolation-filters="sRGB">
-          <feTurbulence type="fractalNoise" baseFrequency="0.008 0.011" numOctaves="2" seed="7" result="noise" />
-          <feGaussianBlur in="noise" stdDeviation="2" result="softNoise" />
-          <feDisplacementMap in="SourceGraphic" in2="softNoise" scale="26" xChannelSelector="R" yChannelSelector="G" />
+        <!-- Lens displacement: feImage href is filled at runtime with a
+             canvas-generated edge-weighted map (clear center, strong
+             bend at the rim, iOS-style). primitiveUnits objectBoundingBox
+             makes the map stretch to each surface; JS tunes scale by
+             viewport so the bend stays ~30px regardless of width. -->
+        <filter id="liquid-glass" x="-8%" y="-8%" width="116%" height="116%"
+                primitiveUnits="objectBoundingBox" color-interpolation-filters="sRGB">
+          <feImage id="liquid-map" x="0" y="0" width="1" height="1"
+                   preserveAspectRatio="none" result="map" />
+          <feDisplacementMap id="liquid-disp" in="SourceGraphic" in2="map"
+                             scale="0.08" xChannelSelector="R" yChannelSelector="G" />
         </filter>
-        <filter id="liquid-glass-nav" x="-5%" y="-20%" width="110%" height="140%" color-interpolation-filters="sRGB">
-          <feTurbulence type="fractalNoise" baseFrequency="0.012 0.02" numOctaves="2" seed="11" result="noise" />
-          <feGaussianBlur in="noise" stdDeviation="1.6" result="softNoise" />
-          <feDisplacementMap in="SourceGraphic" in2="softNoise" scale="14" xChannelSelector="R" yChannelSelector="G" />
+        <filter id="liquid-glass-nav" x="-8%" y="-30%" width="116%" height="160%"
+                primitiveUnits="objectBoundingBox" color-interpolation-filters="sRGB">
+          <feImage id="liquid-map-nav" x="0" y="0" width="1" height="1"
+                   preserveAspectRatio="none" result="map" />
+          <feDisplacementMap id="liquid-disp-nav" in="SourceGraphic" in2="map"
+                             scale="0.06" xChannelSelector="R" yChannelSelector="G" />
         </filter>
       </defs>
     </svg>
@@ -56,10 +63,57 @@
         var chromium = brands.some(function (b) { return /Chromium/i.test(b.brand); })
           || (!!window.chrome && /Chrome\//.test(navigator.userAgent));
         if (chromium && CSS.supports('backdrop-filter', 'url("#liquid-glass")')) {
+          // Generate the lens displacement map: offset points inward,
+          // magnitude peaks at the rim and fades to zero in the center,
+          // so the middle stays clear and edges bend the backdrop.
+          var makeMap = function (size, radius, band) {
+            var c = document.createElement('canvas');
+            c.width = c.height = size;
+            var ctx = c.getContext('2d');
+            var img = ctx.createImageData(size, size);
+            for (var y = 0; y < size; y++) {
+              for (var x = 0; x < size; x++) {
+                var u = x / (size - 1), v = y / (size - 1);
+                // Signed distance to rounded-rect edge (normalized).
+                var qx = Math.abs(u - 0.5) - (0.5 - radius);
+                var qy = Math.abs(v - 0.5) - (0.5 - radius);
+                var ax = Math.max(qx, 0), ay = Math.max(qy, 0);
+                var sdf = Math.hypot(ax, ay) + Math.min(Math.max(qx, qy), 0) - radius;
+                var depth = Math.max(0, -sdf); // 0 at rim, grows inward
+                var t = Math.min(depth / band, 1);
+                // Rim profile: strongest right at edge, smooth falloff.
+                var mag = Math.pow(1 - t, 2.2);
+                // Inward normal approximation from gradient direction.
+                var nx = (0.5 - u), ny = (0.5 - v);
+                if (Math.abs(u - 0.5) > Math.abs(v - 0.5)) { ny *= 0.25; } else { nx *= 0.25; }
+                var len = Math.hypot(nx, ny) || 1;
+                var i = (y * size + x) * 4;
+                img.data[i]     = 128 + (nx / len) * mag * 127;
+                img.data[i + 1] = 128 + (ny / len) * mag * 127;
+                img.data[i + 2] = 128;
+                img.data[i + 3] = 255;
+              }
+            }
+            ctx.putImageData(img, 0, 0);
+            return c.toDataURL('image/png');
+          };
+          var mapUrl = makeMap(256, 0.16, 0.22);
+          document.getElementById('liquid-map').setAttribute('href', mapUrl);
+          document.getElementById('liquid-map-nav').setAttribute('href', makeMap(256, 0.5, 0.3));
+          var tune = function () {
+            var w = Math.min(window.innerWidth, 1000);
+            document.getElementById('liquid-disp')
+              .setAttribute('scale', (34 / w).toFixed(3));
+            document.getElementById('liquid-disp-nav')
+              .setAttribute('scale', (22 / w).toFixed(3));
+          };
+          tune();
+          window.addEventListener('resize', tune, { passive: true });
           document.documentElement.classList.add('liquid-refraction');
         }
       } catch (e) { /* plain blur fallback */ }
     </script>
     <div id="root"></div>
+    <script type="module" src="./src/main.jsx"></script>
   </body>
 </html>

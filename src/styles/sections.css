@@ -523,6 +523,23 @@
 .to-top:hover { transform: translateY(-2px); }
 .to-top:active { transform: scale(0.96); }
 
-.works-grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
-.work-card{height:100%}
+.works-grid {
+  display: grid;
+  gap: 18px;
+  grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr));
+}
+.work-card {
+  --glass-fill: color-mix(in srgb, var(--md-surface-container) 78%, transparent);
+  --glass-fallback: var(--md-surface-container);
+  border-radius: var(--md-radius-large);
+  padding: clamp(22px, 4vw, 34px);
+  height: 100%;
+  box-sizing: border-box;
+}
+.work-card h3 { font-size: 1.3rem; font-weight: 700; }
+.work-card .zh {
+  color: var(--md-on-surface-variant);
+  font-weight: 700;
+  font-size: 0.95rem;
+}
 .work-link{display:inline-flex;align-items:center;gap:6px;margin-top:14px;padding:10px 18px;border-radius:999px;font-weight:700;text-decoration:none;color:inherit}

@@ -98,7 +98,7 @@
   inset: 0;
   z-index: -1;
   border-radius: inherit;
-  padding: 1.5px;
+  padding: 2px;
   pointer-events: none;
   background: linear-gradient(
     135deg,
@@ -113,7 +113,7 @@
   -webkit-mask-composite: xor;
   mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   mask-composite: exclude;
-  opacity: 0.9;
+  opacity: 1;
 }
 
 /* ---------- Level 1: Subtle ---------- */
@@ -239,14 +239,25 @@
    surfaces get it — displacement is GPU-expensive, so cards in dense
    grids keep plain blur. Safari/Firefox never match this block. */
 html.liquid-refraction .glass-3 {
-  backdrop-filter: url('#liquid-glass') blur(5px) saturate(1.7);
+  /* Lens refraction with only a whisper of blur: center stays clear,
+     rim bends the backdrop. Fill is thinned so the refraction reads. */
+  backdrop-filter: url('#liquid-glass') blur(1.5px) saturate(1.85) brightness(1.06);
+  box-shadow:
+    inset 0 2px 0 var(--glass-highlight-strong),
+    inset 0 -2px 3px var(--glass-edge-soft),
+    inset 2px 0 3px var(--glass-fringe-warm),
+    inset -2px 0 3px var(--glass-fringe-cool),
+    inset 0 0 44px var(--glass-inner-glow),
+    inset 0 -18px 30px rgba(0, 0, 0, 0.14),
+    0 28px 64px var(--glass-shadow),
+    0 6px 18px var(--glass-shadow-soft);
 }
 
 @media (max-width: 640px) {
-  /* Displacement off on small screens: keep the cheaper blur. */
+  /* Refraction stays ON for phones (primary viewing device); the JS
+     scale tuning keeps the bend ~30px and only nav + glass-3 pay. */
   html.liquid-refraction .glass-3 {
-    backdrop-filter: blur(14px) saturate(1.6);
-    -webkit-backdrop-filter: blur(14px) saturate(1.6);
+    backdrop-filter: url('#liquid-glass') blur(1px) saturate(1.85) brightness(1.06);
   }
 }
 
