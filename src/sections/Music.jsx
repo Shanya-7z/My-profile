@@ -16,6 +16,33 @@ function trackKey(meta) {
   );
 }
 
+
+/* Which app the listen came from. Metrolist scrobbles carry
+   submission_client "Metrolist"; Spotify plays imported by
+   ListenBrainz carry music_service "spotify.com". */
+function sourceOf(meta) {
+  const info = meta?.additional_info ?? {};
+  const hay = [info.music_service, info.music_service_name, info.submission_client, info.media_player]
+    .filter(Boolean).join(' ').toLowerCase();
+  if (hay.includes('spotify')) return { name: 'Spotify', kind: 'spotify' };
+  if (hay.includes('metrolist')) return { name: 'Metrolist', kind: 'metrolist' };
+  return { name: info.submission_client || appName, kind: 'other' };
+}
+
+function SourceIcon({ kind }) {
+  if (kind === 'spotify') {
+    return (
+      <svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+        <circle cx="12" cy="12" r="10" fill="currentColor" stroke="none" opacity="0.25" />
+        <path d="M7.5 10.2c3-0.9 6.2-0.7 9 0.7" />
+        <path d="M8 13c2.5-0.7 5-0.5 7.3 0.6" />
+        <path d="M8.6 15.6c2-0.5 3.9-0.4 5.7 0.5" />
+      </svg>
+    );
+  }
+  return <Music2 size={13} aria-hidden="true" />;
+}
+
 function coverUrl(meta) {
   // Recent listens carry caa_release_mbid (the release that actually has
   // cover art in the Cover Art Archive); playing-now often has no
@@ -522,7 +549,7 @@ export default function Music() {
         <SectionHeading
           kicker="音樂"
           title="Now Playing"
-          subtitle={`透過 ${appName} 聽的歌，即時同步到這裡。`}
+          subtitle="透過 Metrolist / Spotify 聽的歌，即時同步到這裡。"
         />
 
         <div className="music-layout">
@@ -554,7 +581,11 @@ export default function Music() {
                           '最近播放 · LAST PLAYED'
                         )}
                       </span>
-                      <span className="music-rpc-app">{appName}</span>
+                      {(() => { const src = sourceOf(displayMeta); return (
+                        <span className={`music-rpc-app is-${src.kind}`}>
+                          <SourceIcon kind={src.kind} /> {src.name}
+                        </span>
+                      ); })()}
                     </p>
                     <h3 className="music-rpc-title">{displayMeta.track_name}</h3>
                     <p className="music-rpc-artist">{displayMeta.artist_name}</p>

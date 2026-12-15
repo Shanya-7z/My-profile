@@ -95,10 +95,16 @@
   white-space: nowrap;
 }
 .music-rpc-app {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   padding: 2px 10px;
   border-radius: var(--md-radius-full);
   background: color-mix(in srgb, var(--md-on-primary-container) 14%, transparent);
   letter-spacing: 0.08em;
+}
+.music-rpc-app.is-spotify {
+  background: color-mix(in srgb, #1db954 32%, transparent);
 }
 .music-rpc-title {
   margin: 0;
