@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { AtSign, Check, Copy, ExternalLink, MessageCircle } from 'lucide-react';
+import { AtSign, Check, Copy, ExternalLink, MessageCircle, Users } from 'lucide-react';
 import Reveal from '../components/Reveal.jsx';
 import SectionHeading from '../components/SectionHeading.jsx';
 import { useSpotlight } from '../components/Spotlight.jsx';
@@ -80,6 +80,25 @@ export default function Contact() {
               >
                 <ExternalLink size={18} aria-hidden="true" />
                 前往 Threads
+              </a>
+            </article>
+          </Reveal>
+          <Reveal delay={240} className="contact-server-reveal">
+            <article className="contact-card server spotlight" onPointerMove={onPointerMove}>
+              <h3>
+                <Users size={26} aria-hidden="true" />
+                Discord 伺服器
+              </h3>
+              <p>這是很多人在裡面跟我聊天的地方 👇</p>
+              <a
+                className="btn btn-filled"
+                href={profile.discordServerUrl}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="在新分頁開啟 Discord 伺服器邀請連結"
+              >
+                <ExternalLink size={18} aria-hidden="true" />
+                加入伺服器
               </a>
             </article>
           </Reveal>

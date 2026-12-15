@@ -8,6 +8,7 @@ export const profile = {
   discord: 'Shanya_7z',
   threadsUrl: 'https://www.threads.com/@shanya_7z',
   threadsHandle: '@shanya_7z',
+  discordServerUrl: 'https://discord.gg/2MwYc27Vq',
   headline: "I'm Kris.",
   subtitle: 'Exploring technology, systems and ideas.',
   introZh: '一個持續探索科技、資訊技術與數位世界的人。',

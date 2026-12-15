@@ -420,6 +420,7 @@
 
 @media (min-width: 760px) {
   .contact-grid { grid-template-columns: 1fr 1fr; }
+  .contact-server-reveal { grid-column: 1 / -1; }
 }
 
 .contact-card {
