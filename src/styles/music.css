@@ -70,6 +70,7 @@
 }
 
 .music-rpc-body {
+  flex: 1 1 auto;
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -276,7 +277,19 @@
     align-items: flex-start;
   }
   .music-cover--large { width: 96px; height: 96px; }
-  .music-rpc-header { font-size: 0.66rem; letter-spacing: 0.08em; }
+  /* Status line gets its own full-width row; the app pill sits below it.
+     Side-by-side at 360-443px leaves ~230-260px for the body column,
+     which is not enough for status + pill without wrapping. */
+  .music-rpc-header {
+    flex-direction: column;
+    align-items: flex-start;
+    flex-wrap: nowrap;
+    gap: var(--space-1);
+    font-size: 0.66rem;
+    letter-spacing: 0.08em;
+  }
+  .music-rpc-status { white-space: nowrap; flex: 0 0 auto; }
+  .music-rpc-app { flex: 0 0 auto; white-space: nowrap; }
   .music-rpc-badge { width: 32px; height: 32px; right: -8px; bottom: -8px; }
 }
 

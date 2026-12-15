@@ -17,7 +17,11 @@ function trackKey(meta) {
 }
 
 function coverUrl(meta) {
-  const mbid = meta?.mbid_mapping?.release_mbid;
+  // Recent listens carry caa_release_mbid (the release that actually has
+  // cover art in the Cover Art Archive); playing-now often has no
+  // mbid_mapping at all. Prefer caa_*, fall back to release_mbid.
+  const mapping = meta?.mbid_mapping;
+  const mbid = mapping?.caa_release_mbid || mapping?.release_mbid;
   return mbid ? `https://coverartarchive.org/release/${mbid}/front-250` : null;
 }
 
@@ -51,15 +55,31 @@ function mbSearch(path, query) {
   return result;
 }
 
+function imageLoads(url) {
+  // Verify via Image() instead of fetch HEAD: coverartarchive.org
+  // redirects to archive.org, whose response lacks CORS headers, so a
+  // fetch() check fails in the browser even when the art exists. An
+  // <img> load is not subject to CORS and matches how it will render.
+  return new Promise((resolve) => {
+    const img = new Image();
+    const timer = setTimeout(() => resolve(false), 6000);
+    img.onload = () => {
+      clearTimeout(timer);
+      resolve(true);
+    };
+    img.onerror = () => {
+      clearTimeout(timer);
+      resolve(false);
+    };
+    img.src = url;
+  });
+}
+
 async function firstCover(candidates) {
   for (const id of candidates.slice(0, 6)) {
     const url = `https://coverartarchive.org/release/${id}/front-250`;
-    try {
-      const res = await fetch(url, { method: 'HEAD' });
-      if (res.ok) return url;
-    } catch {
-      /* try next candidate */
-    }
+    // eslint-disable-next-line no-await-in-loop
+    if (await imageLoads(url)) return url;
   }
   return null;
 }
@@ -141,8 +161,21 @@ function relativeTime(unixSeconds) {
   });
 }
 
-function Cover({ meta, size = 'large' }) {
-  const direct = coverUrl(meta);
+function Cover({ meta, size = 'large', borrowFrom = null }) {
+  // Playing-now payloads have no mbid_mapping, but the same track in
+  // recent listens usually does — reuse that cover before searching.
+  let direct = coverUrl(meta);
+  if (!direct && borrowFrom && meta) {
+    const match = borrowFrom.find((listen) => {
+      const m = listen?.track_metadata;
+      return (
+        m &&
+        m.track_name === meta.track_name &&
+        m.artist_name === meta.artist_name
+      );
+    });
+    if (match) direct = coverUrl(match.track_metadata);
+  }
   const [lookedUp, setLookedUp] = useState(null);
   const [failed, setFailed] = useState(false);
   const metaKey = `${meta?.artist_name ?? ''}|${meta?.release_name ?? ''}|${meta?.track_name ?? ''}`;
@@ -297,7 +330,7 @@ export default function Music() {
               {displayMeta ? (
                 <>
                   <div className="music-rpc-art">
-                    <Cover meta={displayMeta} />
+                    <Cover meta={displayMeta} borrowFrom={recent} />
                     <span className="music-rpc-badge" aria-hidden="true">
                       {isPlaying ? <Radio size={16} /> : <Disc3 size={16} />}
                     </span>
