@@ -7,6 +7,7 @@ import './styles/glass.css';
 import './styles/nav.css';
 import './styles/hero.css';
 import './styles/sections.css';
+import './styles/music.css';
 
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>

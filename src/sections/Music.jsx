@@ -1,0 +1,296 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Disc3, ExternalLink, Music2, Radio } from 'lucide-react';
+import Reveal from '../components/Reveal.jsx';
+import SectionHeading from '../components/SectionHeading.jsx';
+import { GlassSurface } from '../components/Glass.jsx';
+import { musicConfig } from '../data/music.js';
+
+const API = 'https://api.listenbrainz.org/1/user';
+const { listenBrainzUser, appName, pollMs, recentCount } = musicConfig;
+
+function trackKey(meta) {
+  if (!meta) return null;
+  return (
+    meta.mbid_mapping?.recording_mbid ||
+    `${meta.track_name ?? ''}::${meta.artist_name ?? ''}`
+  );
+}
+
+function coverUrl(meta) {
+  const mbid = meta?.mbid_mapping?.release_mbid;
+  return mbid ? `https://coverartarchive.org/release/${mbid}/front-250` : null;
+}
+
+function formatClock(ms) {
+  const total = Math.max(0, Math.floor(ms / 1000));
+  const m = Math.floor(total / 60);
+  const s = total % 60;
+  return `${m}:${String(s).padStart(2, '0')}`;
+}
+
+function relativeTime(unixSeconds) {
+  const diff = Date.now() / 1000 - unixSeconds;
+  if (diff < 60) return '剛剛';
+  if (diff < 3600) return `${Math.floor(diff / 60)} 分鐘前`;
+  if (diff < 86400) return `${Math.floor(diff / 3600)} 小時前`;
+  if (diff < 172800) return '昨天';
+  if (diff < 604800) return `${Math.floor(diff / 86400)} 天前`;
+  return new Date(unixSeconds * 1000).toLocaleDateString('zh-TW', {
+    month: 'numeric',
+    day: 'numeric',
+  });
+}
+
+function Cover({ meta, size = 'large' }) {
+  const url = coverUrl(meta);
+  const [failed, setFailed] = useState(false);
+  useEffect(() => setFailed(false), [url]);
+
+  if (!url || failed) {
+    return (
+      <div className={`music-cover music-cover--${size} music-cover--placeholder`} aria-hidden="true">
+        <Music2 size={size === 'large' ? 40 : 20} />
+      </div>
+    );
+  }
+  return (
+    <img
+      className={`music-cover music-cover--${size}`}
+      src={url}
+      alt={`${meta.release_name || meta.track_name} 專輯封面`}
+      loading="lazy"
+      onError={() => setFailed(true)}
+    />
+  );
+}
+
+function Equalizer() {
+  return (
+    <span className="music-eq" aria-hidden="true">
+      <span /><span /><span /><span />
+    </span>
+  );
+}
+
+export default function Music() {
+  const [nowPlaying, setNowPlaying] = useState(null); // track_metadata | null
+  const [recent, setRecent] = useState([]);
+  const [status, setStatus] = useState('loading'); // loading | ok | error
+  const [detectedAt, setDetectedAt] = useState(null);
+  const [tick, setTick] = useState(() => Date.now());
+  const sectionRef = useRef(null);
+  const visibleRef = useRef(false);
+  const playingKeyRef = useRef(null);
+
+  const fetchRecent = useCallback(async () => {
+    try {
+      const res = await fetch(`${API}/${listenBrainzUser}/listens?count=${recentCount}`);
+      if (!res.ok) throw new Error(String(res.status));
+      const data = await res.json();
+      setRecent(data?.payload?.listens ?? []);
+      setStatus('ok');
+    } catch {
+      setStatus((s) => (s === 'ok' ? s : 'error'));
+    }
+  }, []);
+
+  const fetchPlaying = useCallback(async () => {
+    try {
+      const res = await fetch(`${API}/${listenBrainzUser}/playing-now`);
+      if (!res.ok) throw new Error(String(res.status));
+      const data = await res.json();
+      const meta = data?.payload?.listens?.[0]?.track_metadata ?? null;
+      const key = trackKey(meta);
+      if (key !== playingKeyRef.current) {
+        playingKeyRef.current = key;
+        setDetectedAt(key ? Date.now() : null);
+        fetchRecent();
+      }
+      setNowPlaying(meta);
+      setStatus('ok');
+    } catch {
+      setStatus((s) => (s === 'ok' ? s : 'error'));
+    }
+  }, [fetchRecent]);
+
+  // Initial load + poll playing-now only while the section is on screen
+  // and the tab is visible.
+  useEffect(() => {
+    fetchPlaying();
+    fetchRecent();
+    const el = sectionRef.current;
+    let observer;
+    if (el && 'IntersectionObserver' in window) {
+      observer = new IntersectionObserver(
+        (entries) => {
+          visibleRef.current = entries[0].isIntersecting;
+          if (visibleRef.current) fetchPlaying();
+        },
+        { rootMargin: '200px' },
+      );
+      observer.observe(el);
+    } else {
+      visibleRef.current = true;
+    }
+    const timer = setInterval(() => {
+      if (visibleRef.current && document.visibilityState === 'visible') {
+        fetchPlaying();
+      }
+    }, pollMs);
+    return () => {
+      clearInterval(timer);
+      observer?.disconnect();
+    };
+  }, [fetchPlaying, fetchRecent]);
+
+  // 1s ticker for the elapsed counter, only while something is playing.
+  useEffect(() => {
+    if (!nowPlaying) return undefined;
+    const timer = setInterval(() => setTick(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, [nowPlaying]);
+
+  const isPlaying = Boolean(nowPlaying);
+  const displayMeta = nowPlaying ?? recent[0]?.track_metadata ?? null;
+  const durationMs = nowPlaying?.additional_info?.duration_ms;
+  const elapsedMs = detectedAt ? tick - detectedAt : 0;
+  const progress =
+    isPlaying && durationMs ? Math.min(elapsedMs / durationMs, 1) : null;
+
+  return (
+    <section className="section" id="music" aria-label="Now Playing" ref={sectionRef}>
+      <div className="container">
+        <SectionHeading
+          kicker="音樂"
+          title="Now Playing"
+          subtitle={`透過 ${appName} 聽的歌，即時同步到這裡。`}
+        />
+
+        <div className="music-layout">
+          <Reveal>
+            <GlassSurface
+              as="article"
+              level={3}
+              spotlight
+              className={`music-rpc${isPlaying ? ' is-playing' : ' is-idle'}`}
+              aria-live="polite"
+            >
+              {displayMeta ? (
+                <>
+                  <div className="music-rpc-art">
+                    <Cover meta={displayMeta} />
+                    <span className="music-rpc-badge" aria-hidden="true">
+                      {isPlaying ? <Radio size={16} /> : <Disc3 size={16} />}
+                    </span>
+                  </div>
+                  <div className="music-rpc-body">
+                    <p className="music-rpc-header">
+                      {isPlaying ? (
+                        <>
+                          <Equalizer /> 正在聆聽 · LISTENING
+                        </>
+                      ) : (
+                        '最近播放 · LAST PLAYED'
+                      )}
+                      <span className="music-rpc-app">{appName}</span>
+                    </p>
+                    <h3 className="music-rpc-title">{displayMeta.track_name}</h3>
+                    <p className="music-rpc-artist">{displayMeta.artist_name}</p>
+                    {displayMeta.release_name ? (
+                      <p className="music-rpc-album">{displayMeta.release_name}</p>
+                    ) : null}
+                    {isPlaying ? (
+                      <div className="music-rpc-progress">
+                        <div
+                          className="music-progress-track"
+                          role="progressbar"
+                          aria-label="播放進度"
+                          aria-valuemin={0}
+                          aria-valuemax={100}
+                          aria-valuenow={
+                            progress != null ? Math.round(progress * 100) : undefined
+                          }
+                        >
+                          <div
+                            className={`music-progress-fill${progress == null ? ' is-indeterminate' : ''}`}
+                            style={
+                              progress != null
+                                ? { width: `${progress * 100}%` }
+                                : undefined
+                            }
+                          />
+                        </div>
+                        <span className="music-rpc-time">
+                          {formatClock(elapsedMs)}
+                          {durationMs ? ` / ${formatClock(durationMs)}` : ''}
+                        </span>
+                      </div>
+                    ) : recent[0] ? (
+                      <p className="music-rpc-time">{relativeTime(recent[0].listened_at)}</p>
+                    ) : null}
+                  </div>
+                </>
+              ) : (
+                <div className="music-rpc-empty">
+                  <span className="music-rpc-empty-icon" aria-hidden="true">
+                    <Music2 size={30} />
+                  </span>
+                  <p className="music-rpc-header">正在聆聽 · LISTENING</p>
+                  <p className="music-rpc-empty-text">
+                    {status === 'error'
+                      ? '暫時連不上 ListenBrainz，稍後再回來看看。'
+                      : status === 'loading'
+                        ? '載入聆聽紀錄中…'
+                        : `還沒有播放紀錄 — 用 ${appName} 播一首歌，這裡就會出現。`}
+                  </p>
+                </div>
+              )}
+            </GlassSurface>
+          </Reveal>
+
+          <Reveal delay={120}>
+            <div className="music-recent">
+              <h3 className="music-recent-title">最近播放</h3>
+              {recent.length > 0 ? (
+                <ul className="music-recent-list">
+                  {recent.map((listen, i) => {
+                    const meta = listen.track_metadata;
+                    return (
+                      <li
+                        key={`${listen.listened_at}-${trackKey(meta)}-${i}`}
+                        className="music-row glass-tonal"
+                      >
+                        <Cover meta={meta} size="small" />
+                        <div className="music-row-text">
+                          <span className="music-row-title">{meta.track_name}</span>
+                          <span className="music-row-artist">{meta.artist_name}</span>
+                        </div>
+                        <span className="music-row-time">
+                          {relativeTime(listen.listened_at)}
+                        </span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : (
+                <p className="music-recent-empty">
+                  {status === 'error'
+                    ? '聆聽紀錄暫時無法載入。'
+                    : '還沒有紀錄，第一首歌播完就會出現在這裡。'}
+                </p>
+              )}
+              <a
+                className="music-profile-link"
+                href={`https://listenbrainz.org/user/${listenBrainzUser}/`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                ListenBrainz 個人頁 <ExternalLink size={14} aria-hidden="true" />
+              </a>
+            </div>
+          </Reveal>
+        </div>
+      </div>
+    </section>
+  );
+}
