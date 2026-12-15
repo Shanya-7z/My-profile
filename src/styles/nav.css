@@ -330,3 +330,5 @@ html.liquid-refraction .nav-dock {
 @media (max-width:859px){
   .nav-wrap{display:none}
 }
+
+.nav-lens.is-snap{transition:opacity 120ms linear}

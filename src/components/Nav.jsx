@@ -20,6 +20,8 @@ function NavLinks({ active, className, keepActiveInView = false }) {
   const linksRef = useRef(null);
   const linkRefs = useRef(new Map());
   const moveTimer = useRef(0);
+  const lastMove = useRef(0);
+  const [snap, setSnap] = useState(false);
   const lensRef = useRef(null);
 
   const targetId = engaged ?? active;
@@ -44,6 +46,9 @@ function NavLinks({ active, className, keepActiveInView = false }) {
       ready: true,
     };
     if (prev?.ready && (prev.x !== next.x || prev.width !== next.width)) {
+      const now = performance.now();
+      setSnap(now - lastMove.current < 450);
+      lastMove.current = now;
       // Brief squash while travelling sells the liquid stretch.
       setMoving(true);
       window.clearTimeout(moveTimer.current);
@@ -90,7 +95,7 @@ function NavLinks({ active, className, keepActiveInView = false }) {
       onMouseLeave={() => setEngaged(null)}
     >
       <span
-        className={`nav-lens${lens?.ready ? ' is-ready' : ''}${moving ? ' is-moving' : ''}`}
+        className={`nav-lens${lens?.ready ? ' is-ready' : ''}${moving ? ' is-moving' : ''}${snap ? ' is-snap' : ''}`}
         style={
           lens
             ? { transform: `translateX(${lens.x}px)`, width: `${lens.width}px` }
