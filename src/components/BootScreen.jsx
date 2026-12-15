@@ -1,26 +1,36 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 // Fake Windows XP-style boot screen: black, logo, sliding block
 // progress bar, then fades out and the homepage pops in.
-export default function BootScreen() {
+export default function BootScreen({ onDone }) {
   const [phase, setPhase] = useState('boot'); // boot -> fade -> gone
+  const timers = useRef([]);
+  const doneRef = useRef(false);
+  const finish = () => { if (!doneRef.current) { doneRef.current = true; onDone?.(); } };
+  const skip = () => {
+    timers.current.forEach(clearTimeout);
+    timers.current = [];
+    document.body.style.overflow = '';
+    setPhase('gone');
+    finish();
+  };
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       setPhase('gone');
+      finish();
       return undefined;
     }
     document.body.style.overflow = 'hidden';
-    const t1 = setTimeout(() => setPhase('fade'), 2300);
-    const t2 = setTimeout(() => {
-      setPhase('gone');
-      document.body.style.overflow = '';
-    }, 2850);
+    timers.current = [
+      setTimeout(() => { setPhase('fade'); finish(); }, 2300),
+      setTimeout(() => { setPhase('gone'); document.body.style.overflow = ''; }, 2850),
+    ];
     return () => {
-      clearTimeout(t1);
-      clearTimeout(t2);
+      timers.current.forEach(clearTimeout);
       document.body.style.overflow = '';
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   if (phase === 'gone') return null;
@@ -30,7 +40,7 @@ export default function BootScreen() {
       className={`boot-screen${phase === 'fade' ? ' is-fading' : ''}`}
       role="status"
       aria-label="載入中"
-      onClick={() => setPhase('gone')}
+      onClick={skip}
     >
       <div className="boot-center">
         <div className="boot-flag" aria-hidden="true">

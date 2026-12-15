@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { ArrowUp } from 'lucide-react';
 import Nav from './components/Nav.jsx';
 import BootScreen from './components/BootScreen.jsx';
@@ -19,10 +20,11 @@ import { profile } from './data/content.js';
 export default function App() {
   const { theme, accent, setAccent, toggleTheme } = useTheme();
   const progress = useScrollProgress();
+  const [booted, setBooted] = useState(false);
 
   return (
     <>
-      <BootScreen />
+      <BootScreen onDone={() => setBooted(true)} />
       <div
         className="scroll-progress"
         style={{ transform: `scaleX(${progress})` }}
@@ -35,7 +37,7 @@ export default function App() {
         onAccentChange={setAccent}
       />
 
-      <main>
+      <main className={booted ? 'is-booted' : ''}>
         <Hero />
         <About />
         <Names />

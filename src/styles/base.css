@@ -307,5 +307,6 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 }
 .boot-skip{opacity:.7}
 @keyframes hero-pop{from{opacity:0;transform:translateY(26px) scale(.985)}to{opacity:1;transform:none}}
-main{animation:hero-pop .7s cubic-bezier(.3,1.25,.45,1) 2.35s backwards}
-@media (prefers-reduced-motion:reduce){main{animation:none}}
+main{opacity:0}
+main.is-booted{opacity:1;animation:hero-pop .7s cubic-bezier(.3,1.25,.45,1) backwards}
+@media (prefers-reduced-motion:reduce){main{opacity:1;animation:none}}
