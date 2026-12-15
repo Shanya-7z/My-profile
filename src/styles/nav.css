@@ -58,13 +58,53 @@
 .nav-links {
   display: none;
   gap: 2px;
+  position: relative;
 }
+
+/* Sliding glass lens: one pill that springs between nav items.
+   translateX runs on a livelier spring than width, so the pill
+   stretches while travelling and settles with a slight overshoot. */
+.nav-lens {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 0;
+  border-radius: var(--md-radius-full);
+  opacity: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(165deg, var(--glass-sheen), transparent 55%),
+    color-mix(in srgb, var(--md-primary-container) 82%, transparent);
+  border: 1px solid var(--glass-edge-strong);
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight-strong),
+    inset 0 -1px 0 var(--glass-edge-soft),
+    inset 1px 0 0 var(--glass-fringe-warm, transparent),
+    inset -1px 0 0 var(--glass-fringe-cool, transparent),
+    inset 0 0 18px var(--glass-inner-glow),
+    0 6px 16px var(--glass-shadow-soft);
+  backdrop-filter: blur(6px) saturate(1.5);
+  -webkit-backdrop-filter: blur(6px) saturate(1.5);
+  transition:
+    transform 560ms cubic-bezier(0.3, 1.45, 0.5, 1),
+    width 620ms cubic-bezier(0.25, 1.25, 0.45, 1),
+    opacity 200ms var(--md-motion-standard),
+    scale 340ms var(--md-motion-spring-soft);
+}
+
+.nav-lens.is-ready { opacity: 1; }
+
+/* Liquid squash mid-flight */
+.nav-lens.is-moving { scale: 1.04 0.92; }
 
 @media (min-width: 860px) {
   .nav-links { display: flex; }
 }
 
 .nav-link {
+  position: relative;
+  z-index: 1;
   padding: 10px 16px;
   border-radius: var(--md-radius-full);
   text-decoration: none;
@@ -77,19 +117,24 @@
     box-shadow var(--md-duration-medium) var(--md-motion-standard);
 }
 
-.nav-link:hover {
-  background: color-mix(in srgb, var(--md-surface-container-high) 75%, transparent);
+.nav-link:hover,
+.nav-link:focus-visible {
   color: var(--md-on-surface);
 }
 
 .nav-link:active { transform: scale(0.96); }
 
-/* Active section: glass pill with luminous top edge */
+/* Active section: the sliding lens carries the pill; text just
+   takes the on-container color. If JS never measures (lens not
+   ready), fall back to painting the pill on the link itself. */
 .nav-link.is-active {
+  color: var(--md-on-primary-container);
+}
+
+.nav-links:not(:has(.nav-lens.is-ready)) .nav-link.is-active {
   background:
     linear-gradient(165deg, var(--glass-sheen), transparent 55%),
     color-mix(in srgb, var(--md-primary-container) 82%, transparent);
-  color: var(--md-on-primary-container);
   box-shadow:
     inset 0 1px 0 var(--glass-highlight),
     inset 0 -1px 0 var(--glass-edge-soft),
@@ -159,4 +204,21 @@
       var(--md-on-surface) 14px 15px, transparent 16px);
   }
   .nav .icon-btn { width: 40px; height: 40px; }
+}
+
+/* Chromium-only SVG displacement refraction on the nav bar itself.
+   The class is set by the inline script in index.html; without it
+   (Safari/Firefox) the .glass-2 blur material above stands. */
+html.liquid-refraction .nav {
+  backdrop-filter: url('#liquid-glass-nav') blur(4px) saturate(1.6);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-lens { transition: opacity 120ms linear; }
+  .nav-lens.is-moving { scale: none; }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .nav-lens { backdrop-filter: none; -webkit-backdrop-filter: none; }
+  html.liquid-refraction .nav { backdrop-filter: none; }
 }

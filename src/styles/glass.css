@@ -54,7 +54,7 @@
       var(--glass-refraction) 48%,
       transparent 62%
     );
-  opacity: 0.55;
+  opacity: 0.62;
   transition: opacity var(--md-duration-medium) var(--md-motion-standard);
 }
 
@@ -86,6 +86,36 @@
   opacity: 1;
 }
 
+
+/* Edge refraction ring: a 1.5px luminous rim whose gradient runs
+   warm on one side and cool on the other, faking the chromatic
+   fringe real glass shows at its border. Masked to the rim only,
+   below content like the sheen layer. */
+.glass-2::before,
+.glass-3::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  padding: 1.5px;
+  pointer-events: none;
+  background: linear-gradient(
+    135deg,
+    var(--glass-highlight-strong) 0%,
+    var(--glass-fringe-warm) 22%,
+    transparent 45%,
+    transparent 58%,
+    var(--glass-fringe-cool) 80%,
+    var(--glass-highlight) 100%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  opacity: 0.9;
+}
+
 /* ---------- Level 1: Subtle ---------- */
 .glass-1 {
   backdrop-filter: blur(8px) saturate(1.35);
@@ -104,7 +134,8 @@
   box-shadow:
     inset 0 1px 0 var(--glass-highlight-strong),
     inset 0 -1px 0 var(--glass-edge-soft),
-    inset 1px 0 0 var(--glass-edge-soft),
+    inset 1px 0 0 var(--glass-fringe-warm),
+    inset -1px 0 0 var(--glass-fringe-cool),
     0 14px 36px var(--glass-shadow),
     0 3px 10px var(--glass-shadow-soft);
 }
@@ -117,8 +148,8 @@
   box-shadow:
     inset 0 1.5px 0 var(--glass-highlight-strong),
     inset 0 -1px 0 var(--glass-edge-soft),
-    inset 1px 0 0 var(--glass-edge-soft),
-    inset -1px 0 0 var(--glass-edge-soft),
+    inset 1.5px 0 0 var(--glass-fringe-warm),
+    inset -1.5px 0 0 var(--glass-fringe-cool),
     inset 0 0 60px var(--glass-inner-glow),
     0 28px 64px var(--glass-shadow),
     0 6px 18px var(--glass-shadow-soft);
@@ -200,4 +231,27 @@
   .glass-tonal::after {
     transition: none;
   }
+}
+
+/* ---------- SVG displacement refraction (Chromium only) ----------
+   html.liquid-refraction is set by the inline script in index.html
+   when backdrop-filter url() references are supported. Only premium
+   surfaces get it — displacement is GPU-expensive, so cards in dense
+   grids keep plain blur. Safari/Firefox never match this block. */
+html.liquid-refraction .glass-3 {
+  backdrop-filter: url('#liquid-glass') blur(5px) saturate(1.7);
+}
+
+@media (max-width: 640px) {
+  /* Displacement off on small screens: keep the cheaper blur. */
+  html.liquid-refraction .glass-3 {
+    backdrop-filter: blur(14px) saturate(1.6);
+    -webkit-backdrop-filter: blur(14px) saturate(1.6);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  html.liquid-refraction .glass-3 { backdrop-filter: none; }
+  .glass-2::before,
+  .glass-3::before { display: none; }
 }

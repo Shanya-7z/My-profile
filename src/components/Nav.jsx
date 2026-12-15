@@ -1,3 +1,4 @@
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Moon, Sun } from 'lucide-react';
 import { accents, navItems } from '../data/content.js';
 import { useActiveSection } from '../hooks/useScroll.js';
@@ -6,6 +7,56 @@ const sectionIds = navItems.map((item) => item.id);
 
 export default function Nav({ theme, accent, onToggleTheme, onAccentChange }) {
   const active = useActiveSection(sectionIds);
+  // The glass lens follows hover/focus while interacting and settles
+  // back onto the active section afterwards.
+  const [engaged, setEngaged] = useState(null);
+  const [lens, setLens] = useState(null); // { x, width, ready }
+  const [moving, setMoving] = useState(false);
+  const linksRef = useRef(null);
+  const linkRefs = useRef(new Map());
+  const moveTimer = useRef(0);
+  const lensRef = useRef(null);
+
+  const targetId = engaged ?? active;
+
+  const measure = useCallback(() => {
+    const container = linksRef.current;
+    const el = linkRefs.current.get(targetId);
+    if (!container || !el || el.offsetParent === null) {
+      if (lensRef.current?.ready) {
+        lensRef.current = { ...lensRef.current, ready: false };
+        setLens(lensRef.current);
+      }
+      return;
+    }
+    const prev = lensRef.current;
+    const next = { x: el.offsetLeft, width: el.offsetWidth, ready: true };
+    if (prev?.ready && (prev.x !== next.x || prev.width !== next.width)) {
+      // Brief squash while travelling sells the liquid stretch.
+      setMoving(true);
+      window.clearTimeout(moveTimer.current);
+      moveTimer.current = window.setTimeout(() => setMoving(false), 340);
+    }
+    lensRef.current = next;
+    setLens(next);
+  }, [targetId]);
+
+  useLayoutEffect(measure, [measure]);
+
+  useEffect(() => {
+    const container = linksRef.current;
+    if (!container) return undefined;
+    const ro = new ResizeObserver(measure);
+    ro.observe(container);
+    window.addEventListener('resize', measure);
+    // Webfont swap changes link widths after first paint.
+    document.fonts?.ready.then(measure).catch(() => {});
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', measure);
+      window.clearTimeout(moveTimer.current);
+    };
+  }, [measure]);
 
   return (
     <div className="nav-wrap">
@@ -15,13 +66,33 @@ export default function Nav({ theme, accent, onToggleTheme, onAccentChange }) {
           <span>Kris Chen</span>
         </a>
 
-        <div className="nav-links">
+        <div
+          className="nav-links"
+          ref={linksRef}
+          onMouseLeave={() => setEngaged(null)}
+        >
+          <span
+            className={`nav-lens${lens?.ready ? ' is-ready' : ''}${moving ? ' is-moving' : ''}`}
+            style={
+              lens
+                ? { transform: `translateX(${lens.x}px)`, width: `${lens.width}px` }
+                : undefined
+            }
+            aria-hidden="true"
+          />
           {navItems.map((item) => (
             <a
               key={item.id}
               href={`#${item.id}`}
+              ref={(el) => {
+                if (el) linkRefs.current.set(item.id, el);
+                else linkRefs.current.delete(item.id);
+              }}
               className={`nav-link${active === item.id ? ' is-active' : ''}`}
               aria-current={active === item.id ? 'true' : undefined}
+              onMouseEnter={() => setEngaged(item.id)}
+              onFocus={() => setEngaged(item.id)}
+              onBlur={() => setEngaged(null)}
             >
               {item.label}
             </a>
