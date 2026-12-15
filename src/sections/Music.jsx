@@ -213,6 +213,7 @@ function inferSession(listen, now = Date.now()) {
     duration_ms: durationMs,
     firstSeenAt: start,
     lastConfirmedAt: start,
+    startKnown: true,
   };
 }
 
@@ -343,6 +344,11 @@ export default function Music() {
         if (sameTrack(newestMeta, current)) {
           if (newestStart > current.lastConfirmedAt) {
             current = { ...current, lastConfirmedAt: newestStart };
+            // A fresh scrobble of the same track is a loop restart:
+            // recalibrate an unknown start to the real boundary.
+            if (!current.startKnown && newestStart > current.firstSeenAt) {
+              current = { ...current, firstSeenAt: newestStart, startKnown: true };
+            }
             updateSession(current);
           }
         } else if (newestStart >= current.firstSeenAt) {
@@ -400,11 +406,13 @@ export default function Music() {
           const listens = changed ? await fetchRecent() : null;
           const durationMs = meta.additional_info?.duration_ms;
           let firstSeenAt = now;
+          let startKnown = false;
           const newest = listens?.[0];
           if (newest && sameTrack(newest.track_metadata, meta) && durationMs) {
             const start = (newest.listened_at ?? 0) * 1000;
             if (start > 0 && now - start >= 0 && now - start < durationMs) {
               firstSeenAt = start;
+              startKnown = true;
             }
           }
           updateSession({
@@ -414,6 +422,7 @@ export default function Music() {
             duration_ms: durationMs ?? null,
             firstSeenAt,
             lastConfirmedAt: now,
+            startKnown,
           });
         }
         if (changed) fetchRecent();
@@ -498,7 +507,14 @@ export default function Music() {
       ? Math.max(0, tick - session.firstSeenAt)
       : 0;
   const elapsedMs = durationMs ? elapsedRawMs % durationMs : elapsedRawMs;
-  const progress = isPlaying && durationMs ? elapsedMs / durationMs : null;
+  // ListenBrainz playing-now carries no start timestamp. When the
+  // session start could not be inferred from a scrobble (e.g. the
+  // page opened mid-track after a pause), the elapsed time would be
+  // fabricated, so show an indeterminate bar instead of a wrong
+  // clock; the next loop scrobble recalibrates it.
+  const startKnown = session?.startKnown === true;
+  const progress =
+    isPlaying && durationMs && startKnown ? elapsedMs / durationMs : null;
 
   return (
     <section className="section" id="music" aria-label="Now Playing" ref={sectionRef}>
@@ -567,7 +583,7 @@ export default function Music() {
                           />
                         </div>
                         <span className="music-rpc-time">
-                          {formatClock(elapsedMs)}
+                          {startKnown ? formatClock(elapsedMs) : '播放中'}
                           {durationMs ? ` / ${formatClock(durationMs)}` : ''}
                         </span>
                       </div>
