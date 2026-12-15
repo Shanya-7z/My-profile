@@ -9,7 +9,7 @@ export default function About() {
         <SectionHeading kicker={about.kicker} title={about.title} />
         <div className="about-grid">
           <Reveal className="about-side">
-            <div className="about-avatar" aria-hidden="true">K</div>
+            <div className="about-avatar glass-2" aria-hidden="true">K</div>
             <p className="about-id">
               <strong>
                 {profile.englishName} · {profile.chineseName}

@@ -5,7 +5,7 @@ export default function Philosophy() {
   return (
     <section className="section" aria-label="Personal Philosophy">
       <div className="container">
-        <Reveal className="philosophy">
+        <Reveal className="philosophy glass-3">
           <h2>{philosophy.headline}</h2>
           <p>{philosophy.text}</p>
         </Reveal>

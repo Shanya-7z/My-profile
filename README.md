@@ -1,7 +1,16 @@
 # Kris Chen — Personal Portfolio
 
-陳亦謙（Kris Chen）的個人網站。React + Vite，Material Design 3 Expressive 設計語言，
+陳亦謙（Kris Chen）的個人網站。React + Vite，混合設計語言：
+Material Design 3 Expressive 負責結構（版面、字體、間距、色彩角色、無障礙），
+Liquid Glass 負責材質（半透明表面、光學深度、邊緣反光、動態高光）。
 深色／淺色主題與四種主題色（Iris、Teal、Coral、Lime），偏好會存入 localStorage。
+
+## 設計系統（MD3 × Liquid Glass）
+
+- `src/styles/tokens.css` — MD3 token + 玻璃材質 token（邊緣光、鏡面高光、陰影、spring easing），依深／淺主題切換，玻璃色調永遠來自 MD3 色彩角色。
+- `src/styles/glass.css` — 可重用的玻璃材質層級：`.glass-1`（Subtle）、`.glass-2`（Standard）、`.glass-3`（Premium）、`.glass-tonal`（只有邊緣與高光、無 backdrop blur，用於密集卡片格與已模糊表面上的內層控制項，避免疊加 blur）。表面用 `--glass-fill` 設定半透明色調、`--glass-fallback` 設定不透明備援色。
+- `src/components/Glass.jsx` — GlassSurface / GlassCard / GlassPanel / GlassButton；`Spotlight.jsx` 的 `useSpotlight()` 提供跟隨指標的動態光源（rAF 節流、不觸發 React state、支援觸控）。
+- 備援：不支援 `backdrop-filter` 或 `prefers-reduced-transparency` 時自動改用不透明表面；小螢幕降低 blur 半徑；`prefers-reduced-motion` 停用位移與視差。
 
 ## 本機開發
 
@@ -16,14 +25,15 @@ npm run preview  # 預覽 build 結果
 
 ```
 src/
-  components/   Nav、Reveal、SectionHeading、Spotlight、icons
+  components/   Nav、Reveal、SectionHeading、Spotlight、Glass、icons
   sections/     Hero、About、Names、Interests、PhoneJourney、Exploring、Projects、
                 Philosophy、Contact
   data/         content.js — 所有文字內容（改內容只改這裡）
                 phones.js — My Phone Journey 的手機清單與規格
                 phoneImages.js — 自動產生的手機圖 data URI（勿手改，見下方）
   hooks/        useTheme、useScroll（進度條 + 目前區塊）
-  styles/       tokens.css（MD3 設計 token）、base.css、nav.css、hero.css、sections.css、
+  styles/       tokens.css（MD3 + 玻璃 token）、base.css、glass.css（Liquid Glass 材質）、
+                nav.css、hero.css、sections.css、
                 phones.css
 public/         favicon.svg、images/phones/（手機圖原始檔）
 scripts/        gen-phone-images.mjs

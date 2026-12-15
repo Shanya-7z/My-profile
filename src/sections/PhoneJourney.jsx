@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Search, Smartphone, Star, X } from 'lucide-react';
 import Reveal from '../components/Reveal.jsx';
 import SectionHeading from '../components/SectionHeading.jsx';
+import { useSpotlight } from '../components/Spotlight.jsx';
 import { phoneJourney, phones } from '../data/phones.js';
 
 const roleLabel = {
@@ -45,7 +46,7 @@ function SpecChips({ phone }) {
   return (
     <ul className="phone-spec-chips">
       {phone.highlights.map((h) => (
-        <li key={h}>{h}</li>
+        <li key={h} className="glass-tonal">{h}</li>
       ))}
     </ul>
   );
@@ -101,7 +102,7 @@ function PhoneDialog({ phone, images, onClose, onPrev, onNext }) {
     >
       <div
         ref={dialogRef}
-        className="phone-dialog"
+        className="phone-dialog glass-3"
         role="dialog"
         aria-modal="true"
         aria-label={`${phone.name} 詳細規格`}
@@ -111,7 +112,7 @@ function PhoneDialog({ phone, images, onClose, onPrev, onNext }) {
             <button
               ref={closeRef}
               type="button"
-              className="phone-dialog-close"
+              className="phone-dialog-close glass-tonal"
               onClick={onClose}
               aria-label="關閉詳細規格"
             >
@@ -135,7 +136,7 @@ function PhoneDialog({ phone, images, onClose, onPrev, onNext }) {
           <div className="phone-dialog-body">
             <span className="phone-brand">{phone.brand}</span>
             <h3>{phone.name}</h3>
-            <span className="phone-dialog-role">{roleLabel[phone.role]}</span>
+            <span className="phone-dialog-role glass-tonal">{roleLabel[phone.role]}</span>
 
             <table className="phone-spec-table">
               <tbody>
@@ -151,11 +152,11 @@ function PhoneDialog({ phone, images, onClose, onPrev, onNext }) {
             {phone.note ? <p className="phone-dialog-note">{phone.note}</p> : null}
 
             <div className="phone-dialog-nav">
-              <button type="button" onClick={onPrev} aria-label="上一支手機">
+              <button type="button" className="glass-tonal" onClick={onPrev} aria-label="上一支手機">
                 <ChevronLeft size={17} aria-hidden="true" />
                 上一支
               </button>
-              <button type="button" onClick={onNext} aria-label="下一支手機">
+              <button type="button" className="glass-tonal" onClick={onNext} aria-label="下一支手機">
                 下一支
                 <ChevronRight size={17} aria-hidden="true" />
               </button>
@@ -168,6 +169,7 @@ function PhoneDialog({ phone, images, onClose, onPrev, onNext }) {
 }
 
 export default function PhoneJourney() {
+  const spotlight = useSpotlight();
   const [query, setQuery] = useState('');
   const [brand, setBrand] = useState('All');
   const [platform, setPlatform] = useState('All');
@@ -267,6 +269,7 @@ export default function PhoneJourney() {
         <div className="phones-search">
           <Search size={18} aria-hidden="true" />
           <input
+            className="glass-1"
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -279,7 +282,7 @@ export default function PhoneJourney() {
             <button
               key={pf}
               type="button"
-              className="phone-filter-chip"
+              className="phone-filter-chip glass-1"
               aria-pressed={platform === pf}
               onClick={() => setPlatform(pf)}
             >
@@ -292,7 +295,7 @@ export default function PhoneJourney() {
             <button
               key={b}
               type="button"
-              className="phone-filter-chip"
+              className="phone-filter-chip glass-1"
               aria-pressed={brand === b}
               onClick={() => setBrand(b)}
             >
@@ -307,7 +310,7 @@ export default function PhoneJourney() {
 
       {!isFiltering && featured ? (
         <>
-          <Reveal className="phone-featured">
+          <Reveal className="phone-featured glass-3 spotlight" {...spotlight}>
             <div className="phone-featured-media">
               <PhoneImage phone={featured} images={images} />
             </div>
@@ -335,7 +338,7 @@ export default function PhoneJourney() {
               <Reveal key={phone.id} delay={i * 90}>
                 <button
                   type="button"
-                  className={`phone-recent-card tone-${i % 2 === 0 ? 'secondary' : 'tertiary'}`}
+                  className={`phone-recent-card spotlight glass-2 tone-${i % 2 === 0 ? 'secondary' : 'tertiary'}`} {...spotlight}
                   onClick={(e) => openPhone(phone, e)}
                   aria-label={`查看 ${phone.name} 詳細規格`}
                 >
@@ -365,7 +368,7 @@ export default function PhoneJourney() {
             <Reveal key={phone.id} delay={(i % 5) * 70}>
               <button
                 type="button"
-                className="phone-card"
+                className="phone-card glass-tonal"
                 onClick={(e) => openPhone(phone, e)}
                 aria-label={`查看 ${phone.name} 詳細規格`}
               >
@@ -385,7 +388,7 @@ export default function PhoneJourney() {
           ))}
         </div>
       ) : (
-        <p className="phones-empty">沒有符合條件的手機，換個關鍵字或篩選試試。</p>
+        <p className="phones-empty glass-1">沒有符合條件的手機，換個關鍵字或篩選試試。</p>
       )}
 
       {selected ? (

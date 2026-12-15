@@ -9,7 +9,7 @@ export default function Nav({ theme, accent, onToggleTheme, onAccentChange }) {
 
   return (
     <div className="nav-wrap">
-      <nav className="nav" aria-label="主要導覽">
+      <nav className="nav glass-2" aria-label="主要導覽">
         <a className="nav-brand" href="#top" aria-label="回到頂部">
           <span className="nav-brand-mark" aria-hidden="true">K</span>
           <span>Kris Chen</span>
@@ -29,7 +29,7 @@ export default function Nav({ theme, accent, onToggleTheme, onAccentChange }) {
         </div>
 
         <div className="nav-actions">
-          <div className="accent-picker" role="group" aria-label="主題色">
+          <div className="accent-picker glass-tonal" role="group" aria-label="主題色">
             {accents.map((a) => (
               <button
                 key={a.id}
@@ -45,7 +45,7 @@ export default function Nav({ theme, accent, onToggleTheme, onAccentChange }) {
           </div>
           <button
             type="button"
-            className="icon-btn"
+            className="icon-btn glass-tonal"
             onClick={onToggleTheme}
             aria-label={theme === 'dark' ? '切換為淺色主題' : '切換為深色主題'}
           >

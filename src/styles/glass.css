@@ -1,0 +1,183 @@
+/* Liquid Glass material layer on top of Material Design 3 structure.
+   MD3 tokens still own layout, type, spacing and color roles; this file
+   only defines the translucent material: blur, luminous edges, specular
+   sheen and layered shadows. Surfaces keep their own MD3 tint by setting
+   --glass-fill (translucent) and --glass-fallback (opaque, used when
+   backdrop-filter is unavailable or transparency is reduced).
+
+   Levels:
+   .glass-1  Subtle   secondary panels, chips, small info surfaces
+   .glass-2  Standard nav, interactive cards, floating controls
+   .glass-3  Premium  hero overlays, featured phone, dialog, philosophy
+   .glass-tonal       edge + sheen only, no backdrop blur (dense grids) */
+
+.glass-1,
+.glass-2,
+.glass-3,
+.glass-tonal {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid var(--glass-edge);
+  background:
+    linear-gradient(
+      160deg,
+      var(--glass-sheen) 0%,
+      transparent 38%,
+      transparent 72%,
+      var(--glass-sheen-soft) 100%
+    ),
+    var(--glass-fill, color-mix(in srgb, var(--md-surface-container) 82%, transparent));
+}
+
+/* Specular sheen + pointer-tracked reflection. Sits above the fill like
+   real glass over content, never intercepts input. */
+.glass-1::after,
+.glass-2::after,
+.glass-3::after,
+.glass-tonal::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      420px circle at var(--spot-x, 50%) var(--spot-y, -20%),
+      var(--glass-specular),
+      transparent 62%
+    ),
+    linear-gradient(
+      115deg,
+      transparent 30%,
+      var(--glass-refraction) 48%,
+      transparent 62%
+    );
+  opacity: 0.55;
+  transition: opacity var(--md-duration-medium) var(--md-motion-standard);
+}
+
+.glass-1.is-spotlit::after,
+.glass-2.is-spotlit::after,
+.glass-3.is-spotlit::after,
+.glass-tonal.is-spotlit::after,
+.glass-1:focus-within::after,
+.glass-2:focus-within::after,
+.glass-3:focus-within::after {
+  opacity: 1;
+}
+
+/* ---------- Level 1: Subtle ---------- */
+.glass-1 {
+  backdrop-filter: blur(8px) saturate(1.35);
+  -webkit-backdrop-filter: blur(8px) saturate(1.35);
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    inset 0 -1px 0 var(--glass-edge-soft),
+    0 6px 18px var(--glass-shadow-soft);
+}
+
+/* ---------- Level 2: Standard ---------- */
+.glass-2 {
+  backdrop-filter: blur(16px) saturate(1.55);
+  -webkit-backdrop-filter: blur(16px) saturate(1.55);
+  border-color: var(--glass-edge-strong);
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight-strong),
+    inset 0 -1px 0 var(--glass-edge-soft),
+    inset 1px 0 0 var(--glass-edge-soft),
+    0 14px 36px var(--glass-shadow),
+    0 3px 10px var(--glass-shadow-soft);
+}
+
+/* ---------- Level 3: Premium ---------- */
+.glass-3 {
+  backdrop-filter: blur(22px) saturate(1.75);
+  -webkit-backdrop-filter: blur(22px) saturate(1.75);
+  border-color: var(--glass-edge-strong);
+  box-shadow:
+    inset 0 1.5px 0 var(--glass-highlight-strong),
+    inset 0 -1px 0 var(--glass-edge-soft),
+    inset 1px 0 0 var(--glass-edge-soft),
+    inset -1px 0 0 var(--glass-edge-soft),
+    inset 0 0 60px var(--glass-inner-glow),
+    0 28px 64px var(--glass-shadow),
+    0 6px 18px var(--glass-shadow-soft);
+}
+
+.glass-3::after {
+  background:
+    radial-gradient(
+      560px circle at var(--spot-x, 50%) var(--spot-y, -20%),
+      var(--glass-specular-strong),
+      transparent 60%
+    ),
+    linear-gradient(
+      115deg,
+      color-mix(in srgb, var(--md-primary) 14%, transparent) 0%,
+      transparent 34%,
+      var(--glass-refraction) 50%,
+      transparent 66%,
+      color-mix(in srgb, var(--md-tertiary) 14%, transparent) 100%
+    );
+}
+
+/* ---------- Tonal: glass edge without blur (dense card grids) ---------- */
+.glass-tonal {
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    inset 0 -1px 0 var(--glass-edge-soft),
+    0 8px 22px var(--glass-shadow-soft);
+}
+
+/* ---------- Fallbacks: no backdrop-filter ---------- */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-1,
+  .glass-2,
+  .glass-3,
+  .glass-tonal {
+    background: var(--glass-fallback, var(--md-surface-container));
+  }
+}
+
+/* ---------- Reduced transparency / data: opaque surfaces ---------- */
+@media (prefers-reduced-transparency: reduce) {
+  .glass-1,
+  .glass-2,
+  .glass-3,
+  .glass-tonal {
+    background: var(--glass-fallback, var(--md-surface-container));
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+  .glass-1::after,
+  .glass-2::after,
+  .glass-3::after,
+  .glass-tonal::after {
+    display: none;
+  }
+}
+
+/* ---------- Small screens: cheaper blur radii ---------- */
+@media (max-width: 640px) {
+  .glass-1 {
+    backdrop-filter: blur(6px) saturate(1.3);
+    -webkit-backdrop-filter: blur(6px) saturate(1.3);
+  }
+  .glass-2 {
+    backdrop-filter: blur(10px) saturate(1.45);
+    -webkit-backdrop-filter: blur(10px) saturate(1.45);
+  }
+  .glass-3 {
+    backdrop-filter: blur(14px) saturate(1.6);
+    -webkit-backdrop-filter: blur(14px) saturate(1.6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glass-1::after,
+  .glass-2::after,
+  .glass-3::after,
+  .glass-tonal::after {
+    transition: none;
+  }
+}

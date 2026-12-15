@@ -3,18 +3,17 @@ import { ChevronDown } from 'lucide-react';
 import Reveal from '../components/Reveal.jsx';
 import SectionHeading from '../components/SectionHeading.jsx';
 import { icons } from '../components/icons.js';
-import { useSpotlight } from '../components/Spotlight.jsx';
+import { GlassCard } from '../components/Glass.jsx';
 import { projects } from '../data/content.js';
 
 function ProjectCard({ project, delay }) {
   const [open, setOpen] = useState(false);
-  const onPointerMove = useSpotlight();
   const Icon = icons[project.icon];
   const detailId = `project-${project.title.replace(/\s+/g, '-').toLowerCase()}`;
 
   return (
     <Reveal delay={delay} className="project-card-wrap">
-      <article className="project-card spotlight" onPointerMove={onPointerMove}>
+      <GlassCard className="project-card">
         <div className="project-head">
           <div className="project-icon" aria-hidden="true">
             {Icon ? <Icon size={27} /> : null}
@@ -29,7 +28,7 @@ function ProjectCard({ project, delay }) {
 
         <button
           type="button"
-          className="project-toggle"
+          className="project-toggle glass-tonal"
           aria-expanded={open}
           aria-controls={detailId}
           onClick={() => setOpen((v) => !v)}
@@ -48,7 +47,7 @@ function ProjectCard({ project, delay }) {
             </ul>
           </div>
         </div>
-      </article>
+      </GlassCard>
     </Reveal>
   );
 }

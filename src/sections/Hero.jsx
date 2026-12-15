@@ -1,11 +1,50 @@
+import { useEffect, useRef } from 'react';
 import { ArrowDown, AtSign, MessageCircle } from 'lucide-react';
 import { profile } from '../data/content.js';
 
 export default function Hero() {
   const words = profile.headline.split(' ');
+  const heroRef = useRef(null);
+
+  /* Subtle pointer parallax: shapes drift with the pointer, copy drifts
+     against it. Fine pointers only, rAF-batched, disabled for
+     reduced-motion. Values are unitless -0.5..0.5; CSS scales them. */
+  useEffect(() => {
+    const el = heroRef.current;
+    if (!el) return undefined;
+    if (!window.matchMedia('(pointer: fine)').matches) return undefined;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    let frame = 0;
+    let next = null;
+    const onMove = (event) => {
+      const rect = el.getBoundingClientRect();
+      next = {
+        x: (event.clientX - rect.left) / rect.width - 0.5,
+        y: (event.clientY - rect.top) / rect.height - 0.5,
+      };
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        if (!next) return;
+        el.style.setProperty('--par-x', next.x.toFixed(3));
+        el.style.setProperty('--par-y', next.y.toFixed(3));
+      });
+    };
+    const onLeave = () => {
+      el.style.setProperty('--par-x', '0');
+      el.style.setProperty('--par-y', '0');
+    };
+    el.addEventListener('pointermove', onMove);
+    el.addEventListener('pointerleave', onLeave);
+    return () => {
+      cancelAnimationFrame(frame);
+      el.removeEventListener('pointermove', onMove);
+      el.removeEventListener('pointerleave', onLeave);
+    };
+  }, []);
 
   return (
-    <header className="hero" id="top">
+    <header className="hero" id="top" ref={heroRef}>
       <div className="hero-shapes" aria-hidden="true">
         <div className="hero-shape hero-shape-arch" />
         <div className="hero-shape hero-shape-blob" />
@@ -14,7 +53,7 @@ export default function Hero() {
       </div>
 
       <div className="container hero-inner">
-        <p className="hero-eyebrow hero-fade" style={{ '--delay': '80ms' }}>
+        <p className="hero-eyebrow hero-fade glass-2" style={{ '--delay': '80ms' }}>
           <span className="dot" aria-hidden="true" />
           {profile.englishName} · {profile.chineseName} · {profile.identifier}
         </p>
@@ -46,7 +85,7 @@ export default function Hero() {
             認識我
           </a>
           <a
-            className="btn btn-tonal"
+            className="btn btn-tonal glass-2"
             href={profile.threadsUrl}
             target="_blank"
             rel="noreferrer"
@@ -54,14 +93,14 @@ export default function Hero() {
             <AtSign size={19} aria-hidden="true" />
             Threads {profile.threadsHandle}
           </a>
-          <a className="btn btn-tonal" href="#contact">
+          <a className="btn btn-tonal glass-2" href="#contact">
             <MessageCircle size={19} aria-hidden="true" />
             Discord
           </a>
         </div>
       </div>
 
-      <a className="scroll-hint" href="#about" aria-label="向下捲動到 About Me">
+      <a className="scroll-hint glass-1" href="#about" aria-label="向下捲動到 About Me">
         Scroll
         <ArrowDown size={18} aria-hidden="true" />
       </a>

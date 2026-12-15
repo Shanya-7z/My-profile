@@ -51,7 +51,7 @@ export default function App() {
           <br />
           {profile.subtitle}
         </div>
-        <a className="to-top" href="#top">
+        <a className="to-top glass-1" href="#top">
           <ArrowUp size={17} aria-hidden="true" />
           回到頂部
         </a>

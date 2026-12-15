@@ -7,6 +7,24 @@ html {
   scroll-padding-top: 96px;
 }
 
+/* Ambient color field: soft MD3 container glows behind every section so
+   translucent glass surfaces have something to refract. Gradient-only
+   (no blur filter) and fixed, so it costs one paint. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: var(--ambient-opacity);
+  background:
+    radial-gradient(52rem 34rem at 88% -6%, var(--md-primary-container), transparent 62%),
+    radial-gradient(44rem 30rem at -12% 34%, var(--md-tertiary-container), transparent 60%),
+    radial-gradient(48rem 32rem at 96% 78%, var(--md-secondary-container), transparent 62%),
+    radial-gradient(40rem 28rem at 6% 108%, var(--md-primary-container), transparent 60%);
+  transition: opacity var(--md-duration-medium) var(--md-motion-standard);
+}
+
 body {
   margin: 0;
   background: var(--md-background);
@@ -78,8 +96,8 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   font-size: 0.8rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--md-primary);
-  background: var(--md-primary-container);
+  --glass-fill: color-mix(in srgb, var(--md-primary-container) 78%, transparent);
+  --glass-fallback: var(--md-primary-container);
   color: var(--md-on-primary-container);
   padding: 6px 14px;
   border-radius: var(--md-radius-full);
@@ -114,7 +132,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   opacity: 0;
   transform: translateY(28px);
   transition: opacity var(--md-duration-long) var(--md-motion-emphasized),
-    transform var(--md-duration-long) var(--md-motion-emphasized);
+    transform var(--md-duration-long) var(--md-motion-spring-soft);
   transition-delay: var(--reveal-delay, 0ms);
 }
 
@@ -133,17 +151,23 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   content: '';
   position: absolute;
   inset: 0;
-  background: radial-gradient(
-    320px circle at var(--spot-x, 50%) var(--spot-y, 50%),
-    color-mix(in srgb, var(--md-primary) 16%, transparent),
-    transparent 65%
-  );
+  background:
+    radial-gradient(
+      180px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+      var(--glass-specular),
+      transparent 62%
+    ),
+    radial-gradient(
+      380px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+      color-mix(in srgb, var(--md-primary) 18%, transparent),
+      transparent 65%
+    );
   opacity: 0;
-  transition: opacity var(--md-duration-medium) var(--md-motion-standard);
+  transition: opacity 450ms var(--md-motion-standard);
   pointer-events: none;
 }
 
-.spotlight:hover::before,
+.spotlight.is-spotlit::before,
 .spotlight:focus-within::before {
   opacity: 1;
 }
@@ -158,26 +182,34 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   border-radius: var(--md-radius-full);
   font-weight: 700;
   text-decoration: none;
-  transition: transform var(--md-duration-short) var(--md-motion-standard),
+  transition: transform var(--md-duration-medium) var(--md-motion-spring),
     background-color var(--md-duration-medium) var(--md-motion-standard),
-    box-shadow var(--md-duration-short) var(--md-motion-standard);
+    box-shadow var(--md-duration-medium) var(--md-motion-standard);
 }
 
-.btn:active { transform: scale(0.97); }
+.btn:hover { transform: translateY(-2px); }
+.btn:active { transform: scale(0.96); }
 
 .btn-filled {
-  background: var(--md-primary);
+  background:
+    linear-gradient(165deg, var(--glass-sheen), transparent 55%),
+    var(--md-primary);
   color: var(--md-on-primary);
+  box-shadow:
+    inset 0 1px 0 var(--glass-highlight),
+    inset 0 -1px 0 var(--glass-edge-soft),
+    0 8px 22px var(--glass-shadow-soft);
 }
 
-.btn-filled:hover { box-shadow: 0 8px 24px var(--md-shadow); }
+.btn-filled:hover { box-shadow: inset 0 1px 0 var(--glass-highlight-strong), 0 14px 30px var(--glass-shadow); }
 
-.btn-tonal {
-  background: var(--md-secondary-container);
+/* Tonal / glass button: Standard glass over the secondary container tint */
+.btn-tonal,
+.btn-glass {
+  --glass-fill: color-mix(in srgb, var(--md-secondary-container) 72%, transparent);
+  --glass-fallback: var(--md-secondary-container);
   color: var(--md-on-secondary-container);
 }
-
-.btn-tonal:hover { box-shadow: 0 8px 24px var(--md-shadow); }
 
 .icon-btn {
   display: inline-grid;
@@ -185,14 +217,15 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   width: 44px;
   height: 44px;
   border-radius: var(--md-radius-full);
-  background: var(--md-surface-container-high);
+  --glass-fill: color-mix(in srgb, var(--md-surface-container-high) 72%, transparent);
+  --glass-fallback: var(--md-surface-container-high);
   color: var(--md-on-surface);
   transition: background-color var(--md-duration-short) var(--md-motion-standard),
-    transform var(--md-duration-short) var(--md-motion-standard);
+    transform var(--md-duration-medium) var(--md-motion-spring);
 }
 
-.icon-btn:hover { background: var(--md-surface-container-highest); }
-.icon-btn:active { transform: scale(0.94); }
+.icon-btn:hover { --glass-fill: color-mix(in srgb, var(--md-surface-container-highest) 80%, transparent); }
+.icon-btn:active { transform: scale(0.92); }
 
 /* ---------- Reduced motion ---------- */
 @media (prefers-reduced-motion: reduce) {

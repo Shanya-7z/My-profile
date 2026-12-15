@@ -1,13 +1,12 @@
 import Reveal from '../components/Reveal.jsx';
 import SectionHeading from '../components/SectionHeading.jsx';
 import { icons } from '../components/icons.js';
-import { useSpotlight } from '../components/Spotlight.jsx';
+import { GlassCard } from '../components/Glass.jsx';
 import { interests } from '../data/content.js';
 
 const tones = ['tone-primary', 'tone-surface', 'tone-tertiary', 'tone-secondary'];
 
 export default function Interests() {
-  const onPointerMove = useSpotlight();
 
   return (
     <section className="section" id="interests" aria-label="What I'm Into">
@@ -18,10 +17,7 @@ export default function Interests() {
             const Icon = icons[interest.icon];
             return (
               <Reveal key={interest.title} delay={(i % 4) * 90}>
-                <article
-                  className={`interest-card spotlight ${tones[i % tones.length]}`}
-                  onPointerMove={onPointerMove}
-                >
+                <GlassCard className={`interest-card ${tones[i % tones.length]}`}>
                   <div className="interest-icon" aria-hidden="true">
                     {Icon ? <Icon size={26} /> : null}
                   </div>
@@ -30,7 +26,7 @@ export default function Interests() {
                     <span className="zh">{interest.zh}</span>
                   </div>
                   <p>{interest.description}</p>
-                </article>
+                </GlassCard>
               </Reveal>
             );
           })}

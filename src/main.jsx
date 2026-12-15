@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import App from './App.jsx';
 import './styles/tokens.css';
 import './styles/base.css';
+import './styles/glass.css';
 import './styles/nav.css';
 import './styles/hero.css';
 import './styles/sections.css';

@@ -41,7 +41,7 @@ export default function Names() {
           title="Names I Go By"
           subtitle="Different names, one person."
         />
-        <Reveal className="names-stage">
+        <Reveal className="names-stage glass-tonal">
           <p className="names-call" id="names-title" aria-live="polite">
             You can call me{' '}
             <span key={selected} className="picked">
@@ -58,7 +58,7 @@ export default function Names() {
                   chipRefs.current[i] = el;
                 }}
                 type="button"
-                className="name-chip"
+                className="name-chip glass-1"
                 aria-pressed={selected === name}
                 onClick={() => setSelected(name)}
                 onKeyDown={(event) => onKeyDown(event, i)}

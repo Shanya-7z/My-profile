@@ -22,7 +22,7 @@ export default function Exploring() {
                   <h3>{topic.title}</h3>
                   <span className="zh">{topic.zh}</span>
                 </div>
-                <span className="exploring-tag">{topic.tag}</span>
+                <span className="exploring-tag glass-tonal">{topic.tag}</span>
               </div>
             </Reveal>
           ))}
