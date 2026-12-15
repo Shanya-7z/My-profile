@@ -53,11 +53,13 @@ function NavLinks({ active, className, keepActiveInView = false }) {
     if (!container) return undefined;
     const ro = new ResizeObserver(measure);
     ro.observe(container);
+    container.addEventListener('scrollend', measure);
     window.addEventListener('resize', measure);
     // Webfont swap changes link widths after first paint.
     document.fonts?.ready.then(measure).catch(() => {});
     return () => {
       ro.disconnect();
+      container.removeEventListener('scrollend', measure);
       window.removeEventListener('resize', measure);
       window.clearTimeout(moveTimer.current);
     };
@@ -71,8 +73,7 @@ function NavLinks({ active, className, keepActiveInView = false }) {
     const el = linkRefs.current.get(active);
     if (!container || !el || container.scrollWidth <= container.clientWidth) return;
     const left = el.offsetLeft - (container.clientWidth - el.offsetWidth) / 2;
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    container.scrollTo({ left, behavior: reduced ? 'auto' : 'smooth' });
+    container.scrollTo({ left, behavior: 'auto' });
   }, [active, keepActiveInView]);
 
   return (
