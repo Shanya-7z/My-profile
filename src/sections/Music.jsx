@@ -21,6 +21,106 @@ function coverUrl(meta) {
   return mbid ? `https://coverartarchive.org/release/${mbid}/front-250` : null;
 }
 
+/* ---- Fallback cover lookup via MusicBrainz search ----
+   ListenBrainz often has no mbid_mapping for CJK releases, so when the
+   direct release_mbid is missing we search MusicBrainz by album+artist,
+   then by recording+artist, and use the first release that actually has
+   front cover art. Results (including misses) are cached in-memory;
+   searches run through a serial queue spaced >1s to respect the
+   MusicBrainz rate limit. Any failure leaves the placeholder. */
+const coverCache = new Map(); // key -> Promise<string|null>
+let mbQueue = Promise.resolve();
+let lastMbAt = 0;
+
+function escapeLucene(s) {
+  return String(s).replace(/["\\]/g, ' ').trim();
+}
+
+function mbSearch(path, query) {
+  const run = async () => {
+    const wait = Math.max(0, 1100 - (Date.now() - lastMbAt));
+    if (wait) await new Promise((r) => setTimeout(r, wait));
+    lastMbAt = Date.now();
+    const url = `https://musicbrainz.org/ws/2/${path}/?query=${encodeURIComponent(query)}&fmt=json&limit=5`;
+    const res = await fetch(url, { headers: { Accept: 'application/json' } });
+    if (!res.ok) throw new Error(String(res.status));
+    return res.json();
+  };
+  const result = mbQueue.then(run, run);
+  mbQueue = result.catch(() => {});
+  return result;
+}
+
+async function firstCover(candidates) {
+  for (const id of candidates.slice(0, 6)) {
+    const url = `https://coverartarchive.org/release/${id}/front-250`;
+    try {
+      const res = await fetch(url, { method: 'HEAD' });
+      if (res.ok) return url;
+    } catch {
+      /* try next candidate */
+    }
+  }
+  return null;
+}
+
+function lookupCover(meta) {
+  const artist = meta?.artist_name;
+  const album = meta?.release_name;
+  const track = meta?.track_name;
+  if (!artist || (!album && !track)) return Promise.resolve(null);
+  const key = `${artist}|${album ?? ''}|${track ?? ''}`;
+  if (!coverCache.has(key)) {
+    coverCache.set(
+      key,
+      (async () => {
+        const candidates = [];
+        if (album) {
+          try {
+            const data = await mbSearch(
+              'release',
+              `release:"${escapeLucene(album)}" AND artist:"${escapeLucene(artist)}"`,
+            );
+            for (const r of data?.releases ?? []) candidates.push(r.id);
+          } catch { /* fall through to recording search */ }
+          const hit = await firstCover(candidates);
+          if (hit) return hit;
+        }
+        if (track) {
+          try {
+            const data = await mbSearch(
+              'recording',
+              `recording:"${escapeLucene(track)}" AND artist:"${escapeLucene(artist)}"`,
+            );
+            const releases = [];
+            for (const rec of data?.recordings ?? []) {
+              for (const rel of rec.releases ?? []) releases.push(rel);
+            }
+            // Prefer a release whose title overlaps the album name.
+            const norm = (s) => String(s ?? '').replace(/\s+/g, '').toLowerCase();
+            const albumNorm = norm(album);
+            releases.sort((a, b) => {
+              const score = (rel) =>
+                albumNorm && (norm(rel.title).includes(albumNorm) || albumNorm.includes(norm(rel.title)))
+                  ? 0
+                  : 1;
+              return score(a) - score(b);
+            });
+            const ids = [...new Set(releases.map((r) => r.id))].filter(
+              (id) => !candidates.includes(id),
+            );
+            return firstCover(ids);
+          } catch {
+            return null;
+          }
+        }
+        return null;
+      })().catch(() => null),
+    );
+  }
+  return coverCache.get(key);
+}
+
 function formatClock(ms) {
   const total = Math.max(0, Math.floor(ms / 1000));
   const m = Math.floor(total / 60);
@@ -42,9 +142,28 @@ function relativeTime(unixSeconds) {
 }
 
 function Cover({ meta, size = 'large' }) {
-  const url = coverUrl(meta);
+  const direct = coverUrl(meta);
+  const [lookedUp, setLookedUp] = useState(null);
   const [failed, setFailed] = useState(false);
-  useEffect(() => setFailed(false), [url]);
+  const metaKey = `${meta?.artist_name ?? ''}|${meta?.release_name ?? ''}|${meta?.track_name ?? ''}`;
+
+  // No release_mbid: look the cover up in the background. Text renders
+  // immediately with the placeholder; the art swaps in when found.
+  useEffect(() => {
+    setLookedUp(null);
+    setFailed(false);
+    if (direct || !meta) return undefined;
+    let cancelled = false;
+    lookupCover(meta).then((url) => {
+      if (!cancelled && url) setLookedUp(url);
+    });
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [direct, metaKey]);
+
+  const url = direct ?? lookedUp;
 
   if (!url || failed) {
     return (
@@ -185,13 +304,15 @@ export default function Music() {
                   </div>
                   <div className="music-rpc-body">
                     <p className="music-rpc-header">
-                      {isPlaying ? (
-                        <>
-                          <Equalizer /> 正在聆聽 · LISTENING
-                        </>
-                      ) : (
-                        '最近播放 · LAST PLAYED'
-                      )}
+                      <span className="music-rpc-status">
+                        {isPlaying ? (
+                          <>
+                            <Equalizer /> 正在聆聽 · LISTENING
+                          </>
+                        ) : (
+                          '最近播放 · LAST PLAYED'
+                        )}
+                      </span>
                       <span className="music-rpc-app">{appName}</span>
                     </p>
                     <h3 className="music-rpc-title">{displayMeta.track_name}</h3>
