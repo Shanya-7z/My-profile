@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Moon, Palette, Sun } from 'lucide-react';
+import { Menu, Moon, Sun, X } from 'lucide-react';
 import { accents, navItems } from '../data/content.js';
 import { useActiveSection } from '../hooks/useScroll.js';
 
@@ -167,17 +167,26 @@ export default function Nav({ theme, accent, onToggleTheme, onAccentChange }) {
         </nav>
       </div>
 
-      {/* Phone dock: same sliding lens, floating at the bottom where
-          thumbs live. Hidden at desktop widths. */}
-      <nav className="nav-dock glass-2" aria-label="主要導覽">
-        <NavLinks active={active} className="nav-dock-links" keepActiveInView />
-      </nav>
 
       {/* Phone palette FAB: accent + theme controls tucked into a
           floating glass button at bottom-right, above the dock. */}
       <div className={`palette-fab-wrap${paletteOpen ? ' is-open' : ''}`}>
         {paletteOpen && (
-          <div className="palette-panel glass-2" role="group" aria-label="主題色與明暗">
+          <div className="palette-panel menu-panel glass-2" role="group" aria-label="選單">
+            <nav className="menu-links" aria-label="主要導覽">
+              {navItems.map((item) => (
+                <a
+                  key={item.id}
+                  href={`#${item.id}`}
+                  className={`menu-link${active === item.id ? ' is-active' : ''}`}
+                  aria-current={active === item.id ? 'true' : undefined}
+                  onClick={() => setPaletteOpen(false)}
+                >
+                  {item.label}
+                </a>
+              ))}
+            </nav>
+            <div className="menu-row">
             <div className="accent-picker glass-tonal" role="group" aria-label="主題色">
               {accents.map((a) => (
                 <button
@@ -200,16 +209,17 @@ export default function Nav({ theme, accent, onToggleTheme, onAccentChange }) {
             >
               {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
             </button>
+            </div>
           </div>
         )}
         <button
           type="button"
           className="palette-fab glass-2"
           aria-expanded={paletteOpen}
-          aria-label="開啟調色選單"
+          aria-label="開啟選單"
           onClick={() => setPaletteOpen((v) => !v)}
         >
-          <Palette size={22} />
+          {paletteOpen ? <X size={22} /> : <Menu size={22} />}
         </button>
       </div>
     </>
