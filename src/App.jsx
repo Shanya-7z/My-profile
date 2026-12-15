@@ -8,6 +8,7 @@ import Music from './sections/Music.jsx';
 import PhoneJourney from './sections/PhoneJourney.jsx';
 import Exploring from './sections/Exploring.jsx';
 import Projects from './sections/Projects.jsx';
+import Works from './sections/Works.jsx';
 import Philosophy from './sections/Philosophy.jsx';
 import Contact from './sections/Contact.jsx';
 import { useTheme } from './hooks/useTheme.js';
@@ -41,6 +42,7 @@ export default function App() {
         <PhoneJourney />
         <Exploring />
         <Projects />
+        <Works />
         <Philosophy />
         <Contact />
       </main>

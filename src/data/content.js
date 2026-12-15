@@ -154,6 +154,16 @@ export const projects = [
   },
 ];
 
+export const works = [
+  {
+    title: '《夜歸》',
+    zh: '手機介面恐怖遊戲',
+    summary: '深夜下樓買宵夜，聊天、電話與 GPS 地圖都藏著線索——躲開連環殺人犯，或把他送進警局。',
+    url: 'https://zhangiskris.github.io/Night-come/',
+    tags: ['恐怖遊戲', '互動劇情', '三種結局'],
+  },
+];
+
 export const philosophy = {
   headline: 'Curiosity drives everything.',
   text: '我喜歡理解事物如何運作，也喜歡親自嘗試那些原本不熟悉的技術。對我而言，學習不應該只停留在理論，而是透過探索、實作與不斷嘗試，逐漸建立自己的理解。',
@@ -167,6 +177,7 @@ export const navItems = [
   { id: 'phones', label: 'Phones' },
   { id: 'exploring', label: 'Exploring' },
   { id: 'projects', label: 'Projects' },
+  { id: 'works', label: 'Works' },
   { id: 'contact', label: 'Contact' },
 ];
 

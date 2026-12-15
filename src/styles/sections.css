@@ -522,3 +522,7 @@
 
 .to-top:hover { transform: translateY(-2px); }
 .to-top:active { transform: scale(0.96); }
+
+.works-grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.work-card{height:100%}
+.work-link{display:inline-flex;align-items:center;gap:6px;margin-top:14px;padding:10px 18px;border-radius:999px;font-weight:700;text-decoration:none;color:inherit}
