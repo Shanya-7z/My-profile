@@ -181,7 +181,39 @@ function saveSession(session) {
 }
 
 function graceMs(session) {
-  return Math.max((session?.duration_ms ?? 0) * 2, GRACE_MIN_MS);
+  // Measured from lastConfirmedAt, which for an inferred session is the
+  // track's start (listened_at): duration + max(duration, 10min) gives
+  // one full play plus a loop-continuation window.
+  const duration = session?.duration_ms ?? 0;
+  return duration + Math.max(duration, GRACE_MIN_MS);
+}
+
+/* Infer a playing session from the newest recent listen. Metrolist
+   scrobbles every loop restart, so when playing-now is empty (expired,
+   or repeat-one never resent it) the latest listen still tells us the
+   track is playing if now is inside listened_at + duration + grace.
+   firstSeenAt = listened_at also gives accurate loop progress
+   ((now - firstSeenAt) % duration) on a fresh page load with no
+   stored session. Returns null when the listen is too old or has no
+   duration to reason with. */
+function inferSession(listen, now = Date.now()) {
+  const meta = listen?.track_metadata;
+  const durationMs = meta?.additional_info?.duration_ms;
+  const start = (listen?.listened_at ?? 0) * 1000;
+  if (!meta?.track_name || !meta?.artist_name || !durationMs || !start) {
+    return null;
+  }
+  const grace = Math.max(durationMs, GRACE_MIN_MS);
+  if (now < start || now >= start + durationMs + grace) return null;
+  if (now - start >= SESSION_MAX_AGE_MS) return null;
+  return {
+    track_name: meta.track_name,
+    artist_name: meta.artist_name,
+    release_name: meta.release_name ?? null,
+    duration_ms: durationMs,
+    firstSeenAt: start,
+    lastConfirmedAt: start,
+  };
 }
 
 function sessionInGrace(session, now = Date.now()) {
@@ -303,18 +335,32 @@ export default function Music() {
       // Session bookkeeping against the newest listen: a different
       // track that started after our session began ends the session;
       // the same track scrobbled again (a loop restart) extends it.
-      const current = sessionRef.current;
+      let current = sessionRef.current;
       const newest = listens[0];
       if (current && newest) {
         const newestMeta = newest.track_metadata;
         const newestStart = (newest.listened_at ?? 0) * 1000;
         if (sameTrack(newestMeta, current)) {
           if (newestStart > current.lastConfirmedAt) {
-            updateSession({ ...current, lastConfirmedAt: newestStart });
+            current = { ...current, lastConfirmedAt: newestStart };
+            updateSession(current);
           }
         } else if (newestStart >= current.firstSeenAt) {
+          current = null;
           updateSession(null);
         }
+      }
+      // No valid session and playing-now is silent: infer the playing
+      // state from the newest listen (fresh load mid-loop). A newer
+      // different track reaches here too, since it just cleared the
+      // old session above, so the session switches to it.
+      if (
+        newest &&
+        !playingKeyRef.current &&
+        !(current && sessionInGrace(current))
+      ) {
+        const inferred = inferSession(newest);
+        if (inferred) updateSession(inferred);
       }
       return listens;
     } catch {
@@ -405,6 +451,10 @@ export default function Music() {
     const timer = setInterval(() => {
       if (visibleRef.current && document.visibilityState === 'visible') {
         fetchPlaying();
+        // While playing-now is silent, keep checking recents so a new
+        // loop scrobble refreshes lastConfirmedAt (and a newer track
+        // can take over the session) without a page reload.
+        if (!playingKeyRef.current) fetchRecent();
       }
     }, pollMs);
     return () => {
