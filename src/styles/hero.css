@@ -41,6 +41,9 @@
     inset 0 0 80px var(--glass-inner-glow),
     0 36px 80px var(--glass-shadow-soft);
   border-radius: 999px 999px 36px 36px;
+  /* Fade every edge so the off-canvas clip never reads as a cut rectangle */
+  -webkit-mask-image: radial-gradient(ellipse 92% 92% at 34% 44%, black 50%, transparent 76%);
+  mask-image: radial-gradient(ellipse 92% 92% at 34% 44%, black 50%, transparent 76%);
   opacity: 0.92;
   animation: hero-float 11s var(--md-motion-standard) infinite alternate;
 }
@@ -225,4 +228,6 @@
   .hero-shape-arch { right: -22vw; top: 8%; opacity: 0.6; }
   .hero-shape-blob { right: -8vw; bottom: 10%; }
   .hero-shape-ring { display: none; }
+  /* Dot sat right behind the eyebrow badge pill at this width */
+  .hero-shape-dot { display: none; }
 }

@@ -29,8 +29,9 @@
     var(--glass-fill, color-mix(in srgb, var(--md-surface-container) 82%, transparent));
 }
 
-/* Specular sheen + pointer-tracked reflection. Sits above the fill like
-   real glass over content, never intercepts input. */
+/* Specular sheen + pointer-tracked reflection. Negative z-index inside
+   the isolated stacking context puts it above the fill but BELOW the
+   content, so the white veil can never wash out text (light theme). */
 .glass-1::after,
 .glass-2::after,
 .glass-3::after,
@@ -38,6 +39,7 @@
   content: '';
   position: absolute;
   inset: 0;
+  z-index: -1;
   border-radius: inherit;
   pointer-events: none;
   background:

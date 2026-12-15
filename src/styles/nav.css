@@ -134,3 +134,29 @@
   .nav-brand span { display: none; }
   .nav-brand { padding-right: 6px; }
 }
+
+/* Compact floating pill on small screens: ~48px tall instead of ~60px,
+   every control keeps a >=40px touch target (accent dots shrink visually
+   via a radial-gradient swatch inside a 40px button). */
+@media (max-width: 640px) {
+  .nav-wrap { top: calc(8px + env(safe-area-inset-top, 0px)); }
+  .nav { padding: 4px; gap: 4px; }
+  .nav-brand { padding: 2px 4px 2px 2px; }
+  .nav-brand-mark { width: 36px; height: 36px; }
+  .nav-actions { gap: 2px; }
+  .accent-picker { padding: 0; gap: 0; }
+  .accent-dot {
+    width: 40px;
+    height: 40px;
+    border: none;
+    background: radial-gradient(circle, var(--swatch) 0 11px, transparent 12px);
+    box-shadow: none;
+  }
+  .accent-dot[aria-pressed='true'] {
+    border: none;
+    background: radial-gradient(circle,
+      var(--swatch) 0 10px, transparent 11px 13px,
+      var(--md-on-surface) 14px 15px, transparent 16px);
+  }
+  .nav .icon-btn { width: 40px; height: 40px; }
+}

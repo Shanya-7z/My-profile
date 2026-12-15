@@ -90,17 +90,17 @@
   --glass-edge: rgba(255, 255, 255, 0.65);
   --glass-edge-strong: rgba(255, 255, 255, 0.85);
   --glass-edge-soft: rgba(29, 27, 32, 0.06);
-  --glass-highlight: rgba(255, 255, 255, 0.75);
-  --glass-highlight-strong: rgba(255, 255, 255, 0.95);
-  --glass-sheen: rgba(255, 255, 255, 0.45);
-  --glass-sheen-soft: rgba(255, 255, 255, 0.16);
-  --glass-specular: rgba(255, 255, 255, 0.55);
-  --glass-specular-strong: rgba(255, 255, 255, 0.75);
-  --glass-refraction: rgba(255, 255, 255, 0.5);
-  --glass-inner-glow: rgba(255, 255, 255, 0.35);
+  --glass-highlight: rgba(255, 255, 255, 0.5);
+  --glass-highlight-strong: rgba(255, 255, 255, 0.65);
+  --glass-sheen: rgba(255, 255, 255, 0.16);
+  --glass-sheen-soft: rgba(255, 255, 255, 0.06);
+  --glass-specular: rgba(255, 255, 255, 0.16);
+  --glass-specular-strong: rgba(255, 255, 255, 0.22);
+  --glass-refraction: rgba(255, 255, 255, 0.14);
+  --glass-inner-glow: rgba(255, 255, 255, 0.12);
   --glass-shadow: rgba(29, 27, 32, 0.2);
   --glass-shadow-soft: rgba(29, 27, 32, 0.12);
-  --ambient-opacity: 0.8;
+  --ambient-opacity: 0.55;
 }
 
 /* ---------- Accent: Iris (violet seed) ---------- */

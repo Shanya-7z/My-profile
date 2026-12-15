@@ -115,6 +115,7 @@
 .phone-featured::before {
   content: '';
   position: absolute;
+  z-index: 0;
   width: 420px;
   height: 420px;
   right: -140px;
@@ -130,6 +131,7 @@
 
 .phone-featured-media {
   position: relative;
+  z-index: 1;
   display: grid;
   place-items: center;
   min-height: 320px;
@@ -174,7 +176,7 @@
   text-transform: uppercase;
 }
 
-.phone-featured-body { position: relative; align-self: center; }
+.phone-featured-body { position: relative; z-index: 1; align-self: center; }
 
 .phone-featured-body h3 {
   font-family: var(--font-display);
@@ -667,4 +669,32 @@
   .phone-featured:hover .phone-featured-media img,
   .phone-recent-card:hover .phone-recent-media img,
   .phone-card:hover .phone-card-media img { transform: none; }
+}
+
+
+/* ---------- Small screens: tighter featured/recent layout ---------- */
+@media (max-width: 640px) {
+  .phone-featured {
+    padding: var(--space-5);
+    gap: var(--space-4);
+  }
+  .phone-featured-media {
+    min-height: 0;
+    padding-block: var(--space-2);
+  }
+  .phone-featured-media img { max-height: 300px; }
+  .phone-spec-chips { gap: var(--space-2); }
+  .phone-spec-chips li {
+    flex: 1 1 42%;
+    text-align: center;
+  }
+  .phone-recent-card {
+    grid-template-columns: 104px 1fr;
+    gap: var(--space-4);
+    padding: var(--space-4);
+  }
+  .phone-recent-media { min-height: 150px; }
+  .phone-recent-media img { max-height: 170px; }
+  .phone-recent-card h3 { font-size: 1.3rem; }
+  .phone-recent-card .phone-meta { font-size: 0.85rem; }
 }

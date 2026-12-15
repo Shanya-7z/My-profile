@@ -7,6 +7,10 @@ html {
   scroll-padding-top: 96px;
 }
 
+@media (max-width: 640px) {
+  html { scroll-padding-top: 72px; }
+}
+
 /* Ambient color field: soft MD3 container glows behind every section so
    translucent glass surfaces have something to refract. Gradient-only
    (no blur filter) and fixed, so it costs one paint. */
@@ -144,6 +148,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 /* ---------- Pointer spotlight ---------- */
 .spotlight {
   position: relative;
+  isolation: isolate;
   overflow: hidden;
 }
 
@@ -151,6 +156,7 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
   content: '';
   position: absolute;
   inset: 0;
+  z-index: -1;
   background:
     radial-gradient(
       180px circle at var(--spot-x, 50%) var(--spot-y, 50%),
