@@ -25,8 +25,6 @@
         }
       })();
     </script>
-    <script type="module" crossorigin src="./assets/index-ZFen7rTO.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-BCja-cxN.css">
   </head>
   <body>
     <!-- Liquid Glass refraction filters (SVG displacement). Only applied
@@ -46,6 +44,13 @@
                    preserveAspectRatio="none" result="map" />
           <feDisplacementMap id="liquid-disp" in="SourceGraphic" in2="map"
                              scale="0.08" xChannelSelector="R" yChannelSelector="G" />
+        </filter>
+        <filter id="liquid-glass-card" x="-8%" y="-8%" width="116%" height="116%"
+                primitiveUnits="objectBoundingBox" color-interpolation-filters="sRGB">
+          <feImage id="liquid-map-card" x="0" y="0" width="1" height="1"
+                   preserveAspectRatio="none" result="map" />
+          <feDisplacementMap id="liquid-disp-card" in="SourceGraphic" in2="map"
+                             scale="0.05" xChannelSelector="R" yChannelSelector="G" />
         </filter>
         <filter id="liquid-glass-nav" x="-8%" y="-30%" width="116%" height="160%"
                 primitiveUnits="objectBoundingBox" color-interpolation-filters="sRGB">
@@ -102,12 +107,15 @@
           var mapUrl = makeMap(256, 0.16, 0.22);
           document.getElementById('liquid-map').setAttribute('href', mapUrl);
           document.getElementById('liquid-map-nav').setAttribute('href', makeMap(256, 0.5, 0.3));
+          document.getElementById('liquid-map-card').setAttribute('href', mapUrl);
           var tune = function () {
             var w = Math.min(window.innerWidth, 1000);
             document.getElementById('liquid-disp')
-              .setAttribute('scale', (34 / w).toFixed(3));
+              .setAttribute('scale', (46 / w).toFixed(3));
             document.getElementById('liquid-disp-nav')
-              .setAttribute('scale', (22 / w).toFixed(3));
+              .setAttribute('scale', (26 / w).toFixed(3));
+            document.getElementById('liquid-disp-card')
+              .setAttribute('scale', (24 / w).toFixed(3));
           };
           tune();
           window.addEventListener('resize', tune, { passive: true });
@@ -116,5 +124,6 @@
       } catch (e) { /* plain blur fallback */ }
     </script>
     <div id="root"></div>
+    <script type="module" src="./src/main.jsx"></script>
   </body>
 </html>
