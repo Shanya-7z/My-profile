@@ -320,3 +320,13 @@ html.liquid-refraction .glass-1 {
     backdrop-filter: none;
   }
 }
+
+/* Pure Liquid Glass: near-clear fill, no color tint — shape comes from
+   refraction, rim highlight and edge only (user request 2026-12-16). */
+.glass-1, .glass-2, .glass-3, .glass-tonal {
+  --glass-fill: rgba(255, 255, 255, 0.045) !important;
+  border-color: rgba(255, 255, 255, 0.28);
+}
+.interest-card[class*='tone-'], .contact-card.discord, .contact-card.threads, .contact-card.server {
+  color: var(--md-on-surface);
+}
