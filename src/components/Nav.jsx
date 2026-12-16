@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Menu, Moon, Sun, X } from 'lucide-react';
-import { accents, navItems } from '../data/content.js';
+import { Menu, X } from 'lucide-react';
+import { navItems } from '../data/content.js';
 import { useActiveSection } from '../hooks/useScroll.js';
 
 const sectionIds = navItems.map((item) => item.id);
@@ -131,7 +131,7 @@ function NavLinks({ active, className, keepActiveInView = false }) {
   );
 }
 
-export default function Nav({ theme, accent, onToggleTheme, onAccentChange }) {
+export default function Nav() {
   const active = useActiveSection(sectionIds);
   const [paletteOpen, setPaletteOpen] = useState(false);
 
@@ -146,36 +146,11 @@ export default function Nav({ theme, accent, onToggleTheme, onAccentChange }) {
 
           <NavLinks active={active} className="nav-links" />
 
-          <div className="nav-actions">
-            <div className="accent-picker glass-tonal" role="group" aria-label="主題色">
-              {accents.map((a) => (
-                <button
-                  key={a.id}
-                  type="button"
-                  className="accent-dot"
-                  style={{ '--swatch': a.swatch }}
-                  aria-pressed={accent === a.id}
-                  aria-label={`主題色 ${a.label}`}
-                  title={a.label}
-                  onClick={() => onAccentChange(a.id)}
-                />
-              ))}
-            </div>
-            <button
-              type="button"
-              className="icon-btn glass-tonal"
-              onClick={onToggleTheme}
-              aria-label={theme === 'dark' ? '切換為淺色主題' : '切換為深色主題'}
-            >
-              {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
-            </button>
-          </div>
         </nav>
       </div>
 
 
-      {/* Phone palette FAB: accent + theme controls tucked into a
-          floating glass button at bottom-right, above the dock. */}
+      {/* Phone menu orb: section links in a floating glass panel. */}
       <div className={`palette-fab-wrap${paletteOpen ? ' is-open' : ''}`}>
         {paletteOpen && (
           <div className="palette-panel menu-panel glass-2" role="group" aria-label="選單">
@@ -192,30 +167,6 @@ export default function Nav({ theme, accent, onToggleTheme, onAccentChange }) {
                 </a>
               ))}
             </nav>
-            <div className="menu-row">
-            <div className="accent-picker glass-tonal" role="group" aria-label="主題色">
-              {accents.map((a) => (
-                <button
-                  key={a.id}
-                  type="button"
-                  className="accent-dot"
-                  style={{ '--swatch': a.swatch }}
-                  aria-pressed={accent === a.id}
-                  aria-label={`主題色 ${a.label}`}
-                  title={a.label}
-                  onClick={() => { onAccentChange(a.id); setPaletteOpen(false); }}
-                />
-              ))}
-            </div>
-            <button
-              type="button"
-              className="icon-btn glass-tonal"
-              onClick={() => { onToggleTheme(); setPaletteOpen(false); }}
-              aria-label={theme === 'dark' ? '切換為淺色主題' : '切換為深色主題'}
-            >
-              {theme === 'dark' ? <Sun size={20} /> : <Moon size={20} />}
-            </button>
-            </div>
           </div>
         )}
         <button

@@ -269,3 +269,6 @@
 }
 @keyframes cursor-blink{0%,55%{opacity:1}56%,100%{opacity:0}}
 @media (prefers-reduced-motion:reduce){.type-cursor{animation:none}}
+
+/* Black starfield: hero shapes become faint nebula glass */
+.hero-shapes{opacity:.38}

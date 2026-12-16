@@ -1,47 +1,13 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useEffect } from 'react';
 
-function initialTheme() {
-  if (typeof document !== 'undefined' && document.documentElement.dataset.theme) {
-    return document.documentElement.dataset.theme;
-  }
-  return window.matchMedia?.('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-}
-
-function initialAccent() {
-  if (typeof document !== 'undefined' && document.documentElement.dataset.accent) {
-    return document.documentElement.dataset.accent;
-  }
-  return 'iris';
-}
-
+// Site is always black-starfield dark with the iris accent;
+// theme/accent customization was removed by request.
 export function useTheme() {
-  const [theme, setTheme] = useState(initialTheme);
-  const [accent, setAccent] = useState(initialAccent);
-
   useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    try {
-      localStorage.setItem('kris-theme', theme);
-    } catch {
-      /* storage unavailable */
-    }
+    document.documentElement.dataset.theme = 'dark';
+    document.documentElement.dataset.accent = 'iris';
     const meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute('content', theme === 'dark' ? '#141218' : '#fef7ff');
-  }, [theme]);
-
-  useEffect(() => {
-    document.documentElement.dataset.accent = accent;
-    try {
-      localStorage.setItem('kris-accent', accent);
-    } catch {
-      /* storage unavailable */
-    }
-  }, [accent]);
-
-  const toggleTheme = useCallback(
-    () => setTheme((t) => (t === 'dark' ? 'light' : 'dark')),
-    [],
-  );
-
-  return { theme, accent, setAccent, toggleTheme };
+    if (meta) meta.setAttribute('content', '#02020a');
+  }, []);
+  return { theme: 'dark', accent: 'iris', setAccent: () => {}, toggleTheme: () => {} };
 }

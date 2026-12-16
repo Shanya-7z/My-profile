@@ -15,12 +15,10 @@ import Projects from './sections/Projects.jsx';
 import Works from './sections/Works.jsx';
 import Philosophy from './sections/Philosophy.jsx';
 import Contact from './sections/Contact.jsx';
-import { useTheme } from './hooks/useTheme.js';
 import { useScrollProgress } from './hooks/useScroll.js';
 import { profile } from './data/content.js';
 
 export default function App() {
-  const { theme, accent, setAccent, toggleTheme } = useTheme();
   const progress = useScrollProgress();
   const [stage, setStage] = useState('boot'); // boot -> login -> done
   const [visitorName, setVisitorName] = useState(() => {
@@ -46,12 +44,7 @@ export default function App() {
         style={{ transform: `scaleX(${progress})` }}
         aria-hidden="true"
       />
-      <Nav
-        theme={theme}
-        accent={accent}
-        onToggleTheme={toggleTheme}
-        onAccentChange={setAccent}
-      />
+      <Nav />
 
       <main className={booted ? 'is-booted' : ''}>
         <Hero visitorName={visitorName} active={booted} />

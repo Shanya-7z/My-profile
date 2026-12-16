@@ -57,7 +57,7 @@ export default function ShmupBackground({ visitorName = '' }) {
       const dt = Math.min((now - last) / 1000, 0.05);
       last = now; t += dt;
       ctx.clearRect(0, 0, w, h);
-      if (document.documentElement.dataset.theme !== 'light') {
+      {
         const bg = ctx.createLinearGradient(0, 0, 0, h);
         bg.addColorStop(0, '#02020a');
         bg.addColorStop(0.55, '#050514');
@@ -72,8 +72,7 @@ export default function ShmupBackground({ visitorName = '' }) {
         st.y += st.v * dt * 0.14;
         if (st.y > 1) { st.y -= 1; st.x = Math.random(); }
         const a = 0.55 + 0.45 * Math.abs(Math.sin(t * 1.6 + st.tw));
-        ctx.fillStyle = document.documentElement.dataset.theme === 'light'
-          ? `rgba(90,70,160,${a})` : `rgba(255,255,255,${a})`;
+        ctx.fillStyle = `rgba(255,255,255,${a})`;
         ctx.fillRect(st.x * w, st.y * h, st.s, st.s * (1 + st.v * 2.2));
       }
 
