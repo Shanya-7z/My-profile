@@ -15,7 +15,7 @@ export default function ShmupBackground() {
 
     const stars = Array.from({ length: 170 }, () => ({
       x: Math.random(), y: Math.random(),
-      s: Math.random() * 1.8 + 0.4, v: Math.random() * 0.5 + 0.12,
+      s: Math.random() * 2.6 + 1.2, v: Math.random() * 0.5 + 0.12,
       tw: Math.random() * Math.PI * 2,
     }));
     const bullets = [];
@@ -61,7 +61,7 @@ export default function ShmupBackground() {
       for (const st of stars) {
         st.y += st.v * dt * 0.14;
         if (st.y > 1) { st.y -= 1; st.x = Math.random(); }
-        const a = 0.35 + 0.4 * Math.abs(Math.sin(t * 1.6 + st.tw));
+        const a = 0.55 + 0.45 * Math.abs(Math.sin(t * 1.6 + st.tw));
         ctx.fillStyle = document.documentElement.dataset.theme === 'light'
           ? `rgba(90,70,160,${a})` : `rgba(255,255,255,${a})`;
         ctx.fillRect(st.x * w, st.y * h, st.s, st.s * (1 + st.v * 2.2));
@@ -87,7 +87,9 @@ export default function ShmupBackground() {
       ctx.lineTo(shipX, shipY + 14 + flame + 10);
       ctx.closePath(); ctx.fill();
 
-      drawShip(shipX, shipY, 1.15, col, false);
+      ctx.shadowColor = col; ctx.shadowBlur = 14;
+      drawShip(shipX, shipY, 1.35, col, false);
+      ctx.shadowBlur = 0;
 
       // Fire twin bullets
       fireTimer -= dt;
@@ -96,16 +98,17 @@ export default function ShmupBackground() {
         const by = Math.min(shipY, h + 6);
         bullets.push({ x: shipX - 9, y: by - 8 }, { x: shipX + 9, y: by - 8 });
       }
-      ctx.fillStyle = '#ffe082';
+      ctx.fillStyle = '#ffb300'; ctx.shadowColor = '#ff8f00'; ctx.shadowBlur = 8;
       for (let i = bullets.length - 1; i >= 0; i--) {
         const b = bullets[i];
         b.y -= 620 * dt;
         if (b.y < -20) { bullets.splice(i, 1); continue; }
         ctx.beginPath();
-        ctx.roundRect(b.x - 1.6, b.y - 9, 3.2, 13, 2);
+        ctx.roundRect(b.x - 2.4, b.y - 11, 4.8, 17, 2.4);
         ctx.fill();
       }
 
+      ctx.shadowBlur = 0;
       // Enemies drift down, wobbling
       enemyTimer -= dt;
       if (enemyTimer <= 0) {

@@ -311,7 +311,7 @@ main{opacity:0}
 main.is-booted{opacity:1;animation:hero-pop .7s cubic-bezier(.3,1.25,.45,1) backwards}
 @media (prefers-reduced-motion:reduce){main{opacity:1;animation:none}}
 .shmup-bg{
-  position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.85;
+  position:fixed;inset:0;z-index:0;pointer-events:none;opacity:1;
 }
 main,footer,.nav-wrap,.palette-fab-wrap,.scroll-progress{position:relative;z-index:1}
 .nav-wrap,.palette-fab-wrap,.scroll-progress{position:fixed}
