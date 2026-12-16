@@ -10,6 +10,7 @@ import About from './sections/About.jsx';
 import Names from './sections/Names.jsx';
 import Interests from './sections/Interests.jsx';
 import Music from './sections/Music.jsx';
+import DiscordStatus from './sections/DiscordStatus.jsx';
 import PhoneJourney from './sections/PhoneJourney.jsx';
 import Exploring from './sections/Exploring.jsx';
 import Projects from './sections/Projects.jsx';
@@ -53,6 +54,7 @@ export default function App() {
         <Names />
         <Interests />
         <Music />
+        <DiscordStatus />
         <PhoneJourney />
         <Exploring />
         <Projects />

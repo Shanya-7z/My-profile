@@ -177,6 +177,7 @@ export const navItems = [
   { id: 'names', label: 'Names' },
   { id: 'interests', label: 'Interests' },
   { id: 'music', label: 'Music' },
+  { id: 'discord', label: 'Discord' },
   { id: 'phones', label: 'Phones' },
   { id: 'exploring', label: 'Exploring' },
   { id: 'projects', label: 'Projects' },
