@@ -4,6 +4,7 @@ import Nav from './components/Nav.jsx';
 import BootScreen from './components/BootScreen.jsx';
 import LoginScreen from './components/LoginScreen.jsx';
 import ShmupBackground from './components/ShmupBackground.jsx';
+import VisitorCounter from './components/VisitorCounter.jsx';
 import Hero from './sections/Hero.jsx';
 import About from './sections/About.jsx';
 import Names from './sections/Names.jsx';
@@ -67,6 +68,7 @@ export default function App() {
           </span>
           <br />
           {profile.subtitle}
+          <VisitorCounter />
         </div>
         <a className="to-top glass-1" href="#top">
           <ArrowUp size={17} aria-hidden="true" />
