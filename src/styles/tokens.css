@@ -27,9 +27,9 @@
   --space-8: 72px;
   --space-9: 112px;
 
-  --font-display: 'Overspray', 'Sora', 'Noto Sans TC', system-ui, sans-serif;
-  --font-body: 'Noto Sans TC', 'Sora', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --font-display: 'Courier Prime', 'Noto Sans TC', monospace;
+  --font-body: 'Courier Prime', 'Noto Sans TC', monospace;
+  --font-mono: 'Courier Prime', ui-monospace, monospace;
 }
 
 /* ---------- Dark surfaces (default) ---------- */
