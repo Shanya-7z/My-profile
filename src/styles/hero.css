@@ -153,6 +153,8 @@
   display: inline-block;
   overflow: hidden;
   vertical-align: bottom;
+  padding-top: 0.14em;
+  margin-top: -0.14em;
   padding-bottom: 0.08em;
   margin-bottom: -0.08em;
 }
