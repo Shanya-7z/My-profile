@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ArrowUp } from 'lucide-react';
 import Nav from './components/Nav.jsx';
 import BootScreen from './components/BootScreen.jsx';
+import ShmupBackground from './components/ShmupBackground.jsx';
 import Hero from './sections/Hero.jsx';
 import About from './sections/About.jsx';
 import Names from './sections/Names.jsx';
