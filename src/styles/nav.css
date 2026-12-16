@@ -87,10 +87,10 @@
   backdrop-filter: blur(6px) saturate(1.5);
   -webkit-backdrop-filter: blur(6px) saturate(1.5);
   transition:
-    transform 380ms cubic-bezier(0.3, 1.25, 0.45, 1),
-    width 380ms cubic-bezier(0.3, 1.25, 0.45, 1),
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    width 220ms cubic-bezier(0.22, 1, 0.36, 1),
     opacity 200ms var(--md-motion-standard),
-    scale 340ms var(--md-motion-spring-soft);
+    scale 260ms var(--md-motion-spring-soft);
 }
 
 .nav-lens.is-ready { opacity: 1; }
@@ -331,7 +331,7 @@ html.liquid-refraction .nav-dock {
   .nav-wrap{display:none}
 }
 
-.nav-lens.is-snap{transition:opacity 120ms linear}
+.nav-lens.is-snap{transition:opacity 120ms linear;scale:none}
 
 /* Phone menu orb panel (replaces dock) */
 @media (max-width:859px){

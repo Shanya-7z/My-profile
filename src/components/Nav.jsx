@@ -20,9 +20,11 @@ function NavLinks({ active, className, keepActiveInView = false }) {
   const linksRef = useRef(null);
   const linkRefs = useRef(new Map());
   const moveTimer = useRef(0);
+  const settleTimer = useRef(0);
   const lastMove = useRef(0);
   const [snap, setSnap] = useState(false);
   const lensRef = useRef(null);
+  const measureRef = useRef(null);
 
   const targetId = engaged ?? active;
   useEffect(() => { setEngaged(null); }, [active]);
@@ -38,44 +40,48 @@ function NavLinks({ active, className, keepActiveInView = false }) {
       return;
     }
     const prev = lensRef.current;
-    const cRect = container.getBoundingClientRect();
-    const eRect = el.getBoundingClientRect();
-    const next = {
-      x: eRect.left - cRect.left + container.scrollLeft,
-      width: eRect.width,
-      ready: true,
-    };
+    // offsetLeft/offsetWidth are layout coordinates inside the strip:
+    // immune to container scrolling and link transforms, unlike
+    // getBoundingClientRect math.
+    const next = { x: el.offsetLeft, width: el.offsetWidth, ready: true };
     if (prev?.ready && (prev.x !== next.x || prev.width !== next.width)) {
       const now = performance.now();
-      setSnap(now - lastMove.current < 450);
+      setSnap(now - lastMove.current < 600);
       lastMove.current = now;
       // Brief squash while travelling sells the liquid stretch.
       setMoving(true);
       window.clearTimeout(moveTimer.current);
-      moveTimer.current = window.setTimeout(() => setMoving(false), 340);
+      moveTimer.current = window.setTimeout(() => setMoving(false), 260);
+      window.clearTimeout(settleTimer.current);
+      settleTimer.current = window.setTimeout(() => measureRef.current?.(), 280);
     }
     lensRef.current = next;
     setLens(next);
   }, [targetId]);
 
+  measureRef.current = measure;
   useLayoutEffect(measure, [measure]);
 
   useEffect(() => {
     const container = linksRef.current;
     if (!container) return undefined;
-    const ro = new ResizeObserver(measure);
+    const run = () => measureRef.current?.();
+    const ro = new ResizeObserver(run);
     ro.observe(container);
-    container.addEventListener('scrollend', measure);
-    window.addEventListener('resize', measure);
-    // Webfont swap changes link widths after first paint.
-    document.fonts?.ready.then(measure).catch(() => {});
+    container.addEventListener('scrollend', run);
+    window.addEventListener('resize', run);
+    document.fonts?.ready.then(run).catch(() => {});
     return () => {
       ro.disconnect();
-      container.removeEventListener('scrollend', measure);
-      window.removeEventListener('resize', measure);
-      window.clearTimeout(moveTimer.current);
+      container.removeEventListener('scrollend', run);
+      window.removeEventListener('resize', run);
     };
-  }, [measure]);
+  }, []);
+
+  useEffect(() => () => {
+    window.clearTimeout(moveTimer.current);
+    window.clearTimeout(settleTimer.current);
+  }, []);
 
   // Dock only: when scrolling the page moves the active section, glide
   // the dock sideways so the lens never slides out of sight.
