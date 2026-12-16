@@ -6,6 +6,7 @@ export const profile = {
   englishName: 'Kris Chen',
   identifier: 'Chen1000',
   discord: 'Shanya_7z',
+  discordProfileUrl: 'https://discord.com/users/1104030386335531058',
   threadsUrl: 'https://www.threads.com/@shanya_7z',
   threadsHandle: '@shanya_7z',
   discordServerUrl: 'https://discord.gg/XrAFW4d4sa',

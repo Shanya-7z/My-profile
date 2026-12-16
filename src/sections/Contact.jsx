@@ -70,6 +70,16 @@ export default function Contact() {
                 {copied ? <Check size={18} aria-hidden="true" /> : <Copy size={18} aria-hidden="true" />}
                 {copied ? '已複製！' : '複製使用者名稱'}
               </button>
+              <a
+                className="btn btn-tonal"
+                href={profile.discordProfileUrl}
+                target="_blank"
+                rel="noreferrer"
+                aria-label="在新分頁開啟 Discord 個人檔案加好友"
+              >
+                <ExternalLink size={18} aria-hidden="true" />
+                加我好友
+              </a>
               <span aria-live="polite" className="sr-only">
                 {copied ? 'Discord 使用者名稱已複製到剪貼簿' : ''}
               </span>
