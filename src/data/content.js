@@ -9,6 +9,8 @@ export const profile = {
   threadsUrl: 'https://www.threads.com/@shanya_7z',
   threadsHandle: '@shanya_7z',
   discordServerUrl: 'https://discord.gg/XrAFW4d4sa',
+  steamUrl: 'https://steamcommunity.com/profiles/76561199862309618/',
+  steamHandle: 'Chen1000',
   headline: "I'm Kris.",
   subtitle: 'Exploring technology, systems and ideas.',
   introZh: '一個持續探索科技、資訊技術與數位世界的人。',

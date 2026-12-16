@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { AtSign, Check, Copy, ExternalLink, MessageCircle, Users } from 'lucide-react';
+import { AtSign, Check, Copy, ExternalLink, Gamepad2, MessageCircle, Users } from 'lucide-react';
 import Reveal from '../components/Reveal.jsx';
 import SectionHeading from '../components/SectionHeading.jsx';
 import { useSpotlight } from '../components/Spotlight.jsx';
@@ -96,7 +96,27 @@ export default function Contact() {
               </a>
             </ContactCard>
           </Reveal>
-          <Reveal delay={240} className="contact-server-reveal">
+          <Reveal delay={240}>
+            <ContactCard className="contact-card steam spotlight glass-2">
+              <h3>
+                <Gamepad2 size={26} aria-hidden="true" />
+                Steam
+              </h3>
+              <span className="contact-handle">{profile.steamHandle}</span>
+              <p>遊戲庫在這裡，歡迎加好友一起玩。</p>
+              <a
+                className="btn btn-filled"
+                href={profile.steamUrl}
+                target="_blank"
+                rel="noreferrer"
+                aria-label={`在新分頁開啟 Steam ${profile.steamHandle}`}
+              >
+                <ExternalLink size={18} aria-hidden="true" />
+                前往 Steam
+              </a>
+            </ContactCard>
+          </Reveal>
+          <Reveal delay={360} className="contact-server-reveal">
             <ContactCard className="contact-card server spotlight glass-3">
               <h3>
                 <Users size={26} aria-hidden="true" />
