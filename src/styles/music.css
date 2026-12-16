@@ -8,7 +8,7 @@
   align-items: start;
 }
 @media (max-width: 900px) {
-  .music-layout { grid-template-columns: 1fr; }
+  .music-layout { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* ---------- RPC card (Premium glass) ---------- */
