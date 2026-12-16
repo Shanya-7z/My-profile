@@ -62,7 +62,8 @@ export default function ShmupBackground() {
         st.y += st.v * dt * 0.14;
         if (st.y > 1) { st.y -= 1; st.x = Math.random(); }
         const a = 0.35 + 0.4 * Math.abs(Math.sin(t * 1.6 + st.tw));
-        ctx.fillStyle = `rgba(255,255,255,${a})`;
+        ctx.fillStyle = document.documentElement.dataset.theme === 'light'
+          ? `rgba(90,70,160,${a})` : `rgba(255,255,255,${a})`;
         ctx.fillRect(st.x * w, st.y * h, st.s, st.s * (1 + st.v * 2.2));
       }
 

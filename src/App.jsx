@@ -26,6 +26,7 @@ export default function App() {
   return (
     <>
       <BootScreen onDone={() => setBooted(true)} />
+      <ShmupBackground />
       <div
         className="scroll-progress"
         style={{ transform: `scaleX(${progress})` }}
