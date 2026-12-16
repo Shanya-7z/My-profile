@@ -3,8 +3,10 @@ import { useEffect, useRef } from 'react';
 // Infinite vertical shmup backdrop: starfield scrolling down, a little
 // ship at the bottom firing bullets upward, occasional enemy shapes
 // drifting down. Pure canvas, behind all glass so cards refract it.
-export default function ShmupBackground() {
+export default function ShmupBackground({ visitorName = '' }) {
   const ref = useRef(null);
+  const nameRef = useRef(visitorName);
+  nameRef.current = visitorName;
 
   useEffect(() => {
     const canvas = ref.current;
@@ -75,36 +77,62 @@ export default function ShmupBackground() {
         ctx.fillRect(st.x * w, st.y * h, st.s, st.s * (1 + st.v * 2.2));
       }
 
-      // Ship patrols along the bottom
-      const shipX = w / 2 + Math.sin(t * 0.55) * Math.min(w * 0.32, 260);
-      // Ship only rises into view near the page bottom; bullets and
-      // stars fill the middle of the page the whole way down.
+      // Two ships patrol side by side: visitor + Chen 1000. They only
+      // rise into view near the page bottom; bullets and stars fill
+      // the middle of the page the whole way down.
+      const patrolX = w / 2 + Math.sin(t * 0.55) * Math.min(w * 0.26, 210);
       const maxScroll = Math.max(document.documentElement.scrollHeight - h, 1);
       const nearBottom = Math.min(Math.max((window.scrollY / maxScroll - 0.72) / 0.28, 0), 1);
-      const shipY = h + 40 - nearBottom * 104 + Math.sin(t * 2.1) * 5;
+      const baseY = h + 40 - nearBottom * 118;
+      const ships = [
+        { x: patrolX - 68, y: baseY + Math.sin(t * 2.1) * 5, color: '#2dd4bf',
+          label: nameRef.current || 'traveler' },
+        { x: patrolX + 68, y: baseY + Math.sin(t * 2.1 + 1.4) * 5, color: col,
+          label: 'Chen 1000' },
+      ];
 
-      // Engine flame
-      const flame = 10 + Math.sin(t * 34) * 4;
-      const grad = ctx.createLinearGradient(0, shipY + 12, 0, shipY + 12 + flame + 12);
-      grad.addColorStop(0, 'rgba(255,214,120,.95)');
-      grad.addColorStop(1, 'rgba(255,90,40,0)');
-      ctx.fillStyle = grad;
-      ctx.beginPath();
-      ctx.moveTo(shipX - 4, shipY + 12);
-      ctx.lineTo(shipX + 4, shipY + 12);
-      ctx.lineTo(shipX, shipY + 14 + flame + 10);
-      ctx.closePath(); ctx.fill();
+      for (const ship of ships) {
+        // Engine flame
+        const flame = 10 + Math.sin(t * 34 + ship.x) * 4;
+        const grad = ctx.createLinearGradient(0, ship.y + 12, 0, ship.y + 12 + flame + 12);
+        grad.addColorStop(0, 'rgba(255,214,120,.95)');
+        grad.addColorStop(1, 'rgba(255,90,40,0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(ship.x - 4, ship.y + 12);
+        ctx.lineTo(ship.x + 4, ship.y + 12);
+        ctx.lineTo(ship.x, ship.y + 14 + flame + 10);
+        ctx.closePath(); ctx.fill();
 
-      ctx.shadowColor = col; ctx.shadowBlur = 14;
-      drawShip(shipX, shipY, 1.35, col, false);
-      ctx.shadowBlur = 0;
+        ctx.shadowColor = ship.color; ctx.shadowBlur = 14;
+        drawShip(ship.x, ship.y, 1.35, ship.color, false);
+        ctx.shadowBlur = 0;
 
-      // Fire twin bullets
+        // Name label under the ship, fades in as ships rise
+        if (nearBottom > 0.25) {
+          ctx.save();
+          ctx.globalAlpha = Math.min((nearBottom - 0.25) / 0.5, 1);
+          ctx.font = '600 12px "JetBrains Mono", monospace';
+          ctx.textAlign = 'center';
+          const tw = ctx.measureText(ship.label).width;
+          ctx.fillStyle = 'rgba(10,10,24,.72)';
+          ctx.beginPath();
+          ctx.roundRect(ship.x - tw / 2 - 8, ship.y + 34, tw + 16, 20, 10);
+          ctx.fill();
+          ctx.fillStyle = '#fff';
+          ctx.fillText(ship.label, ship.x, ship.y + 48);
+          ctx.restore();
+        }
+      }
+
+      // Fire twin bullets from each ship
       fireTimer -= dt;
       if (fireTimer <= 0) {
         fireTimer = 0.16;
-        const by = Math.min(shipY, h + 6);
-        bullets.push({ x: shipX - 9, y: by - 8 }, { x: shipX + 9, y: by - 8 });
+        for (const ship of ships) {
+          const by = Math.min(ship.y, h + 6);
+          bullets.push({ x: ship.x - 9, y: by - 8 }, { x: ship.x + 9, y: by - 8 });
+        }
       }
       ctx.fillStyle = '#ffb300'; ctx.shadowColor = '#ff8f00'; ctx.shadowBlur = 8;
       for (let i = bullets.length - 1; i >= 0; i--) {

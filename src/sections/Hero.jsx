@@ -1,8 +1,37 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ArrowDown, AtSign, MessageCircle } from 'lucide-react';
 import { profile } from '../data/content.js';
 
-export default function Hero() {
+function TypewriterGreeting({ name, active }) {
+  const full = `Hello, ${name || 'traveler'}\n    I'm Chen 1000.`;
+  const [count, setCount] = useState(0);
+  useEffect(() => {
+    if (!active) return undefined;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setCount(full.length);
+      return undefined;
+    }
+    setCount(0);
+    let i = 0;
+    let interval;
+    const start = setTimeout(() => {
+      interval = setInterval(() => {
+        i += 1;
+        setCount(i);
+        if (i >= full.length) clearInterval(interval);
+      }, 55);
+    }, 400);
+    return () => { clearTimeout(start); clearInterval(interval); };
+  }, [active, full]);
+  return (
+    <p className="hero-greeting" aria-label={full}>
+      <span aria-hidden="true">{full.slice(0, count)}</span>
+      <span className="type-cursor" aria-hidden="true" />
+    </p>
+  );
+}
+
+export default function Hero({ visitorName = '', active = false }) {
   const words = profile.headline.split(' ');
   const heroRef = useRef(null);
 
@@ -57,6 +86,8 @@ export default function Hero() {
           <span className="dot" aria-hidden="true" />
           {profile.englishName} · {profile.chineseName} · {profile.identifier}
         </p>
+
+        <TypewriterGreeting name={visitorName} active={active} />
 
         <h1 className="hero-title" aria-label={profile.headline}>
           {words.map((word, i) => (

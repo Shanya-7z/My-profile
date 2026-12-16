@@ -7,14 +7,6 @@ export default function BootScreen({ onDone }) {
   const timers = useRef([]);
   const doneRef = useRef(false);
   const finish = () => { if (!doneRef.current) { doneRef.current = true; onDone?.(); } };
-  const skip = () => {
-    timers.current.forEach(clearTimeout);
-    timers.current = [];
-    document.body.style.overflow = '';
-    setPhase('gone');
-    finish();
-  };
-
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       setPhase('gone');
@@ -40,7 +32,6 @@ export default function BootScreen({ onDone }) {
       className={`boot-screen${phase === 'fade' ? ' is-fading' : ''}`}
       role="status"
       aria-label="載入中"
-      onClick={skip}
     >
       <div className="boot-center">
         <div className="boot-flag" aria-hidden="true">
@@ -60,7 +51,6 @@ export default function BootScreen({ onDone }) {
       </div>
       <div className="boot-footer">
         <span>Copyright © Kris Chen</span>
-        <span className="boot-skip">點一下跳過</span>
       </div>
     </div>
   );

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ArrowUp } from 'lucide-react';
 import Nav from './components/Nav.jsx';
 import BootScreen from './components/BootScreen.jsx';
+import LoginScreen from './components/LoginScreen.jsx';
 import ShmupBackground from './components/ShmupBackground.jsx';
 import Hero from './sections/Hero.jsx';
 import About from './sections/About.jsx';
@@ -21,12 +22,25 @@ import { profile } from './data/content.js';
 export default function App() {
   const { theme, accent, setAccent, toggleTheme } = useTheme();
   const progress = useScrollProgress();
-  const [booted, setBooted] = useState(false);
+  const [stage, setStage] = useState('boot'); // boot -> login -> done
+  const [visitorName, setVisitorName] = useState(() => {
+    try { return localStorage.getItem('kris-visitor-name') || ''; } catch { return ''; }
+  });
+  const booted = stage === 'done';
+  const onBootDone = () => setStage(visitorName ? 'done' : 'login');
+  const onLogin = (name) => {
+    setVisitorName(name);
+    try { localStorage.setItem('kris-visitor-name', name); } catch { /* private mode */ }
+    setStage('done');
+  };
 
   return (
     <>
-      <BootScreen onDone={() => setBooted(true)} />
-      <ShmupBackground />
+      <BootScreen onDone={onBootDone} />
+      {stage === 'login' && (
+        <LoginScreen onSubmit={onLogin} onSkip={() => setStage('done')} />
+      )}
+      <ShmupBackground visitorName={visitorName} />
       <div
         className="scroll-progress"
         style={{ transform: `scaleX(${progress})` }}
@@ -40,7 +54,7 @@ export default function App() {
       />
 
       <main className={booted ? 'is-booted' : ''}>
-        <Hero />
+        <Hero visitorName={visitorName} active={booted} />
         <About />
         <Names />
         <Interests />

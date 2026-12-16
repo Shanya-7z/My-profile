@@ -315,3 +315,64 @@ main.is-booted{opacity:1;animation:hero-pop .7s cubic-bezier(.3,1.25,.45,1) back
 }
 main,footer,.nav-wrap,.palette-fab-wrap,.scroll-progress{position:relative;z-index:1}
 .nav-wrap,.palette-fab-wrap,.scroll-progress{position:fixed}
+
+/* ---------- XP welcome / login screen ---------- */
+.login-screen{
+  position:fixed;inset:0;z-index:190;color:#fff;
+  font-family:Tahoma,Verdana,sans-serif;
+  display:flex;flex-direction:column;
+  background:linear-gradient(180deg,#3a6fd8 0%,#2456c8 45%,#1c46a8 100%);
+  animation:login-in .5s ease;
+}
+@keyframes login-in{from{opacity:0}to{opacity:1}}
+.login-topbar{height:72px;background:linear-gradient(180deg,#1c3f94,#2456c8);border-bottom:3px solid #f2a541}
+.login-bottombar{
+  margin-top:auto;padding:16px 24px calc(16px + env(safe-area-inset-bottom,0px));
+  background:linear-gradient(180deg,#2456c8,#16337a);border-top:3px solid #f2a541;
+  display:flex;justify-content:space-between;gap:16px;font-size:.85rem;color:#dbe7ff;
+}
+.login-main{
+  flex:1;display:flex;align-items:center;justify-content:center;gap:44px;
+  padding:24px;overflow-y:auto;
+}
+.login-left{display:flex;flex-direction:column;align-items:flex-end;gap:14px;text-align:right}
+.login-flag{width:110px;height:88px}
+.login-brand{font-size:2.6rem;font-weight:700;line-height:1}
+.login-hint{color:#dbe7ff;font-size:1rem}
+.login-divider{width:2px;align-self:stretch;max-height:340px;
+  background:linear-gradient(180deg,transparent,rgba(255,255,255,.55),transparent)}
+.login-form{display:flex;flex-direction:column;gap:12px;width:min(340px,100%)}
+.login-tile{
+  display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:10px;
+  background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);
+}
+.login-avatar{
+  width:56px;height:56px;flex:none;border-radius:8px;display:grid;place-items:center;
+  background:linear-gradient(145deg,#ffd98a,#f26522);color:#fff;
+  border:2px solid rgba(255,255,255,.8);
+}
+.login-tile-text{display:flex;flex-direction:column;min-width:0}
+.login-tile-text strong{font-size:1.25rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.login-tile-text small{color:#dbe7ff}
+.login-label{font-size:.9rem;color:#dbe7ff}
+.login-input{
+  padding:12px 14px;border-radius:6px;border:2px solid #8fb2ec;font-size:1.05rem;
+  background:#fff;color:#123;outline:none;width:100%;box-sizing:border-box;
+}
+.login-input:focus{border-color:#f2a541;box-shadow:0 0 0 3px rgba(242,165,65,.45)}
+.login-actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.login-enter{
+  display:inline-flex;align-items:center;gap:8px;padding:11px 22px;border-radius:6px;
+  background:linear-gradient(180deg,#7ec850,#4c9a2a);color:#fff;font-weight:700;
+  border:1px solid #2f6b16;cursor:pointer;font-size:1rem;
+}
+.login-enter:hover{filter:brightness(1.08)}
+.login-skip{background:none;border:none;color:#dbe7ff;cursor:pointer;text-decoration:underline;font-size:.95rem;padding:8px 4px}
+@media (max-width:640px){
+  .login-main{flex-direction:column;gap:22px;justify-content:center}
+  .login-left{align-items:center;text-align:center}
+  .login-divider{display:none}
+  .login-topbar{height:44px}
+  .login-bottombar{font-size:.75rem}
+}
+@media (prefers-reduced-motion:reduce){.login-screen{animation:none}}
