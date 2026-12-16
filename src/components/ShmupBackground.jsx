@@ -132,6 +132,7 @@ export default function ShmupBackground({ visitorName = '' }) {
           const by = Math.min(ship.y, h + 6);
           bullets.push({ x: ship.x - 9, y: by - 8 }, { x: ship.x + 9, y: by - 8 });
         }
+        window.dispatchEvent(new Event('shmup-shoot'));
       }
       ctx.fillStyle = '#ffb300'; ctx.shadowColor = '#ff8f00'; ctx.shadowBlur = 8;
       for (let i = bullets.length - 1; i >= 0; i--) {
@@ -182,6 +183,7 @@ export default function ShmupBackground({ visitorName = '' }) {
                 });
               }
               enemies.splice(i, 1);
+              window.dispatchEvent(new Event('shmup-explode'));
             }
             break;
           }

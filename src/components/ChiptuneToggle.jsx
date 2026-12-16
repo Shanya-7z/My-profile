@@ -86,6 +86,50 @@ export default function ChiptuneToggle() {
 
   useEffect(() => () => stop(), []);
 
+  useEffect(() => {
+    if (!on) return undefined;
+    let lastPew = 0;
+    const pew = () => {
+      const ctx = ctxRef.current;
+      if (!ctx || ctx.currentTime - lastPew < 0.32) return;
+      lastPew = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(1320, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(220, ctx.currentTime + 0.09);
+      gain.gain.setValueAtTime(0.02, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.09);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.1);
+    };
+    const boom = () => {
+      const ctx = ctxRef.current;
+      if (!ctx) return;
+      const len = Math.floor(ctx.sampleRate * 0.35);
+      const buffer = ctx.createBuffer(1, len, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < len; i += 1) data[i] = (Math.random() * 2 - 1) * (1 - i / len) ** 2;
+      const src = ctx.createBufferSource();
+      src.buffer = buffer;
+      const filter = ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.setValueAtTime(900, ctx.currentTime);
+      filter.frequency.exponentialRampToValueAtTime(90, ctx.currentTime + 0.35);
+      const gain = ctx.createGain();
+      gain.gain.value = 0.16;
+      src.connect(filter).connect(gain).connect(ctx.destination);
+      src.start();
+    };
+    window.addEventListener('shmup-shoot', pew);
+    window.addEventListener('shmup-explode', boom);
+    return () => {
+      window.removeEventListener('shmup-shoot', pew);
+      window.removeEventListener('shmup-explode', boom);
+    };
+  }, [on]);
+
   return (
     <button
       type="button"
