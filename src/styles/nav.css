@@ -352,3 +352,20 @@ html.liquid-refraction .nav-dock {
   }
   .menu-row{display:flex;align-items:center;gap:8px;justify-content:space-between}
 }
+
+/* 8-bit chiptune toggle: liquid glass orb above the menu orb */
+.chiptune-fab{
+  position:fixed;right:18px;z-index:60;
+  bottom:calc(88px + env(safe-area-inset-bottom,0px));
+  width:58px;height:58px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  color:var(--md-on-surface);cursor:pointer;
+}
+.chiptune-fab.is-on{color:var(--md-primary)}
+html.liquid-refraction .chiptune-fab{
+  backdrop-filter:url('#liquid-glass-nav') blur(1.5px) saturate(1.85) brightness(1.06);
+  -webkit-backdrop-filter:blur(14px) saturate(1.6);
+}
+@media (min-width:860px){
+  .chiptune-fab{bottom:calc(24px + env(safe-area-inset-bottom,0px));right:24px}
+}

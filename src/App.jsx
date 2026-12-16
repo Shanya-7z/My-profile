@@ -5,6 +5,7 @@ import BootScreen from './components/BootScreen.jsx';
 import LoginScreen from './components/LoginScreen.jsx';
 import ShmupBackground from './components/ShmupBackground.jsx';
 import VisitorCounter from './components/VisitorCounter.jsx';
+import ChiptuneToggle from './components/ChiptuneToggle.jsx';
 import Hero from './sections/Hero.jsx';
 import About from './sections/About.jsx';
 import Names from './sections/Names.jsx';
@@ -47,6 +48,7 @@ export default function App() {
         aria-hidden="true"
       />
       <Nav />
+      <ChiptuneToggle />
 
       <main className={booted ? 'is-booted' : ''}>
         <Hero visitorName={visitorName} active={booted} />

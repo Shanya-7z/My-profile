@@ -1,0 +1,105 @@
+import { useEffect, useRef, useState } from 'react';
+import { Volume2, VolumeX } from 'lucide-react';
+
+// 8-bit shmup chiptune loop, synthesized with WebAudio (no audio files).
+// Square-wave lead arpeggio + triangle bass + noise hats, ~150 BPM.
+const LEAD = [
+  659, 0, 784, 988, 1319, 0, 988, 784,
+  880, 0, 1047, 1319, 1568, 0, 1319, 1047,
+  784, 0, 988, 1175, 1568, 0, 1175, 988,
+  659, 784, 988, 784, 659, 0, 494, 0,
+];
+const BASS = [
+  165, 0, 165, 0, 247, 0, 165, 0,
+  220, 0, 220, 0, 330, 0, 220, 0,
+  196, 0, 196, 0, 294, 0, 196, 0,
+  165, 0, 247, 0, 165, 0, 123, 0,
+];
+const STEP = 60 / 150 / 2; // eighth notes at 150 BPM
+
+export default function ChiptuneToggle() {
+  const [on, setOn] = useState(false);
+  const ctxRef = useRef(null);
+  const timerRef = useRef(null);
+  const stepRef = useRef(0);
+  const nextTimeRef = useRef(0);
+
+  function tone(freq, time, dur, type, vol) {
+    const ctx = ctxRef.current;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = type;
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(vol, time);
+    gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(time);
+    osc.stop(time + dur + 0.02);
+  }
+
+  function hat(time) {
+    const ctx = ctxRef.current;
+    const len = Math.floor(ctx.sampleRate * 0.03);
+    const buffer = ctx.createBuffer(1, len, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < len; i += 1) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+    const src = ctx.createBufferSource();
+    src.buffer = buffer;
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'highpass';
+    filter.frequency.value = 6000;
+    const gain = ctx.createGain();
+    gain.gain.value = 0.05;
+    src.connect(filter).connect(gain).connect(ctx.destination);
+    src.start(time);
+  }
+
+  function schedule() {
+    const ctx = ctxRef.current;
+    while (nextTimeRef.current < ctx.currentTime + 0.15) {
+      const i = stepRef.current % LEAD.length;
+      const t = nextTimeRef.current;
+      if (LEAD[i]) tone(LEAD[i], t, STEP * 0.9, 'square', 0.045);
+      if (BASS[i]) tone(BASS[i], t, STEP * 0.95, 'triangle', 0.09);
+      if (i % 2 === 1) hat(t);
+      stepRef.current += 1;
+      nextTimeRef.current += STEP;
+    }
+  }
+
+  function start() {
+    if (!ctxRef.current) {
+      ctxRef.current = new (window.AudioContext || window.webkitAudioContext)();
+    }
+    const ctx = ctxRef.current;
+    ctx.resume();
+    stepRef.current = 0;
+    nextTimeRef.current = ctx.currentTime + 0.05;
+    schedule();
+    timerRef.current = setInterval(schedule, 40);
+  }
+
+  function stop() {
+    clearInterval(timerRef.current);
+    timerRef.current = null;
+  }
+
+  useEffect(() => () => stop(), []);
+
+  return (
+    <button
+      type="button"
+      className={`chiptune-fab glass-2${on ? ' is-on' : ''}`}
+      aria-pressed={on}
+      aria-label={on ? '關閉 8-bit 音樂' : '開啟 8-bit 音樂'}
+      title={on ? '關閉 8-bit 音樂' : '開啟 8-bit 音樂'}
+      onClick={() => {
+        if (on) stop();
+        else start();
+        setOn(!on);
+      }}
+    >
+      {on ? <Volume2 size={22} /> : <VolumeX size={22} />}
+    </button>
+  );
+}
