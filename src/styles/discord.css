@@ -2,16 +2,20 @@
 .discord-card {
   border-radius: var(--md-radius-xl);
   overflow: hidden;
+  width: 100%;
   max-width: 640px;
+  box-sizing: border-box;
   margin: 0 auto;
   padding-bottom: var(--space-5);
 }
 .discord-banner {
   height: 110px;
   background:
-    radial-gradient(420px 160px at 18% -30%, rgba(167, 139, 250, 0.55), transparent 65%),
-    radial-gradient(380px 150px at 85% -20%, rgba(45, 212, 191, 0.35), transparent 65%),
-    linear-gradient(120deg, rgba(88, 101, 242, 0.45), rgba(20, 18, 40, 0.2));
+    radial-gradient(420px 160px at 18% -30%, rgba(167, 139, 250, 0.32), transparent 65%),
+    radial-gradient(380px 150px at 85% -20%, rgba(45, 212, 191, 0.2), transparent 65%),
+    linear-gradient(180deg, rgba(88, 101, 242, 0.28), transparent 92%);
+  -webkit-mask-image: linear-gradient(180deg, #000 55%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 55%, transparent 100%);
 }
 .discord-head {
   display: flex;
