@@ -55,6 +55,14 @@ export default function ShmupBackground() {
       const dt = Math.min((now - last) / 1000, 0.05);
       last = now; t += dt;
       ctx.clearRect(0, 0, w, h);
+      if (document.documentElement.dataset.theme !== 'light') {
+        const bg = ctx.createLinearGradient(0, 0, 0, h);
+        bg.addColorStop(0, '#02020a');
+        bg.addColorStop(0.55, '#050514');
+        bg.addColorStop(1, '#0a0618');
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, w, h);
+      }
       const col = accent();
 
       // Starfield
