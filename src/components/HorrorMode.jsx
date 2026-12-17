@@ -26,6 +26,7 @@ export default function HorrorMode() {
   const [serialError, setSerialError] = useState('');
   const [serialAttempts, setSerialAttempts] = useState(0);
   const [bsod, setBsod] = useState(false);
+  const [bsodPct, setBsodPct] = useState(0);
   const typedRef = useRef('');
   const timersRef = useRef([]);
 
@@ -151,6 +152,19 @@ export default function HorrorMode() {
     return () => { alive = false; clearTimeout(timer); };
   }, [stage]);
 
+  useEffect(() => {
+    if (!bsod) return undefined;
+    setBsodPct(0);
+    const id = setInterval(() => {
+      setBsodPct((v) => {
+        const next = v + Math.floor(Math.random() * 9) + 3;
+        if (next >= 100) { clearInterval(id); return 100; }
+        return next;
+      });
+    }, 420);
+    return () => clearInterval(id);
+  }, [bsod]);
+
   const deviceName = (() => {
     const ua = navigator.userAgent || '';
     const m = ua.match(/;\s*([^;)]+?)\s+Build\//) || ua.match(/\(([^;)]+);/);
@@ -223,18 +237,18 @@ export default function HorrorMode() {
         </div>
       )}
       {bsod && (
-        <div onClick={exit} style={{ position: 'absolute', inset: 0, background: '#0078d7', color: '#fff', zIndex: 8, padding: '12vh 10vw', pointerEvents: 'auto', fontFamily: 'Segoe UI, Microsoft JhengHei, sans-serif', cursor: 'pointer' }}>
+        <div onClick={() => { if (bsodPct >= 100) window.location.reload(); }} style={{ position: 'fixed', inset: 0, background: '#0078d7', color: '#fff', zIndex: 8, padding: '12vh 10vw', pointerEvents: 'auto', fontFamily: 'Segoe UI, Microsoft JhengHei, sans-serif', cursor: 'pointer' }}>
           <div style={{ fontSize: '110px', fontWeight: 300, lineHeight: 1 }}>:(</div>
           <p style={{ fontSize: 'clamp(18px,4.5vw,26px)', lineHeight: 1.6, marginTop: '28px', maxWidth: '640px' }}>
             你的 Chen¹⁰⁰⁰ XP 發生問題，必須重新啟動。<br />
             我們只收集某些錯誤資訊，然後為你重新啟動。
           </p>
           <p style={{ marginTop: '36px', fontSize: '15px', lineHeight: 1.9 }}>
-            完成百分比：100%<br />
+            完成百分比：{bsodPct}%<br />
             終止代碼：PIRATED_COPY_DETECTED<br />
             失敗的操作：serial_verification.sys
           </p>
-          <p style={{ marginTop: '28px', fontSize: '13px', opacity: 0.85 }}>點任意處重新啟動</p>
+          {bsodPct >= 100 && <p style={{ marginTop: '28px', fontSize: '13px', opacity: 0.85 }}>點任意處重新啟動</p>}
         </div>
       )}
       {antiPiracy && !bsod && (
@@ -254,6 +268,7 @@ export default function HorrorMode() {
               onChange={(e) => { setSerial(e.target.value); setSerialError(''); }}
               onKeyDown={(e) => { if (e.key === 'Enter') document.getElementById('serial-submit')?.click(); }}
               placeholder="輸入序號"
+              autoFocus
               autoComplete="off"
               style={{ background: '#0d0d0d', color: '#fff', border: '1px solid #555', borderRadius: '6px', padding: '10px 14px', fontFamily: 'Courier New, monospace', fontSize: '16px', textAlign: 'center' }}
             />
