@@ -175,6 +175,14 @@ export default function HorrorMode() {
         .horror-device .cancel{position:absolute;background:linear-gradient(180deg,#fdfdfd,#ece9d8);border:1px solid #003c74;border-radius:3px;padding:7px 20px;font-size:14px;cursor:pointer;transition:left .12s,top .12s;white-space:nowrap}
       `}</style>
       <div className="horror-scan" />
+      {stage !== 0 && (
+        <iframe
+          title="horror music"
+          src="https://www.youtube.com/embed/-sOadAaGiq4?autoplay=1&loop=1&playlist=-sOadAaGiq4&controls=0"
+          allow="autoplay; encrypted-media"
+          style={{ position: 'absolute', width: 1, height: 1, opacity: 0, pointerEvents: 'none', border: 0 }}
+        />
+      )}
       {scare && (
         <div aria-hidden="true" style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.88)', display: 'grid', placeItems: 'center', zIndex: 4 }}>
           <svg width="min(72vw,420px)" viewBox="0 0 200 260">

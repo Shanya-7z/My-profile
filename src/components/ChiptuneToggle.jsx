@@ -71,9 +71,9 @@ export default function ChiptuneToggle() {
     while (nextTimeRef.current < ctx.currentTime + 0.15) {
       const i = stepRef.current % LEAD.length;
       const t = nextTimeRef.current;
-      if (LEAD[i]) tone(LEAD[i], t, STEP * 0.9, 'square', 0.045);
-      if (BASS[i]) tone(BASS[i], t, STEP * 0.95, 'triangle', 0.09);
-      if (i % 2 === 1) hat(t);
+      if (!horrorRef.current && LEAD[i]) tone(LEAD[i], t, STEP * 0.9, 'square', 0.045);
+      if (!horrorRef.current && BASS[i]) tone(BASS[i], t, STEP * 0.95, 'triangle', 0.09);
+      if (!horrorRef.current && i % 2 === 1) hat(t);
       stepRef.current += 1;
       nextTimeRef.current += STEP;
     }
