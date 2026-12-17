@@ -23,7 +23,9 @@ export default function ShmupBackground({ visitorName = '' }) {
     const bullets = [];
     const enemies = [];
     const sparks = [];
-    let fireTimer = 0, enemyTimer = 0, t = 0;
+    let fireTimer = 0, enemyTimer = 0, t = 0, powerUntil = 0;
+    const onPowerup = () => { powerUntil = t + 30; };
+    window.addEventListener('shmup-powerup', onPowerup);
 
     function resize() {
       w = window.innerWidth; h = window.innerHeight;
@@ -127,10 +129,12 @@ export default function ShmupBackground({ visitorName = '' }) {
       // Fire twin bullets from each ship
       fireTimer -= dt;
       if (fireTimer <= 0) {
-        fireTimer = 0.16;
+        const powered = t < powerUntil;
+        fireTimer = powered ? 0.07 : 0.16;
         for (const ship of ships) {
           const by = Math.min(ship.y, h + 6);
           bullets.push({ x: ship.x - 9, y: by - 8 }, { x: ship.x + 9, y: by - 8 });
+          if (powered) bullets.push({ x: ship.x - 18, y: by - 2 }, { x: ship.x, y: by - 14 }, { x: ship.x + 18, y: by - 2 });
         }
         window.dispatchEvent(new Event('shmup-shoot'));
       }
