@@ -21,6 +21,7 @@ export default function HorrorMode() {
   const [agreeCount, setAgreeCount] = useState(0);
   const [scare, setScare] = useState(false);
   const [scareVariant, setScareVariant] = useState(0);
+  const [antiPiracy, setAntiPiracy] = useState(false);
   const typedRef = useRef('');
   const timersRef = useRef([]);
 
@@ -32,6 +33,7 @@ export default function HorrorMode() {
     setDevicePopup(false);
     setAgreeCount(0);
     setScare(false);
+    setAntiPiracy(false);
     document.documentElement.classList.remove('horror-on');
     window.dispatchEvent(new Event('horror-off'));
   };
@@ -212,10 +214,23 @@ export default function HorrorMode() {
           </svg>
         </div>
       )}
+      {antiPiracy && (
+        <div style={{ position: 'absolute', inset: 0, background: '#000', color: '#e8e8e8', zIndex: 6, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: '32px', pointerEvents: 'auto', fontFamily: 'Courier New, monospace' }}>
+          <div style={{ fontSize: '13px', letterSpacing: '0.35em', color: '#ff3333', marginBottom: '18px' }}>WARNING</div>
+          <div style={{ fontSize: 'clamp(20px,5vw,30px)', fontWeight: 700, lineHeight: 1.5, marginBottom: '18px' }}>偵測到未授權的副本</div>
+          <p style={{ maxWidth: '520px', lineHeight: 1.9, fontSize: '15px', opacity: 0.9 }}>
+            此網站的副本未經授權散布是違法行為。<br />
+            你的裝置資訊已被記錄。<br />
+            請立即關閉此頁面，並支持正版。
+          </p>
+          <p style={{ marginTop: '22px', fontSize: '13px', color: '#888' }}>ChenOS Anti-Piracy System — Error 0x50IRACY</p>
+          <button onClick={() => setAntiPiracy(false)} style={{ marginTop: '28px', background: 'transparent', color: '#ffb3b3', border: '1px solid #e81123', borderRadius: '999px', padding: '10px 22px', cursor: 'pointer' }}>我知道了</button>
+        </div>
+      )}
       {stage === 2 && windows.map((w) => (
         <div key={w.id} className="horror-win" style={{ left: `${w.x}%`, top: `${w.y}%` }}>
           <div className="bar"><span>{w.title}</span>
-            <button className="x" aria-label="關閉" onClick={() => setWindows((all) => all.filter((x) => x.id !== w.id))}>×</button>
+            <button className="x" aria-label="關閉" onClick={() => { setWindows((all) => all.filter((x) => x.id !== w.id)); setAntiPiracy(true); }}>×</button>
           </div>
           <div className="body"><div className="ico">!</div><div>{w.body}</div></div>
         </div>
