@@ -86,10 +86,10 @@ export default function HorrorMode() {
     if (stage !== 2) return undefined;
     const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&@$?!/\\|<>*+=~^';
     const nodes = [];
-    const walker = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT);
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
     let node;
     while ((node = walker.nextNode())) {
-      if (node.textContent.trim().length > 1) nodes.push({ node, orig: node.textContent });
+      if (node.textContent.trim().length > 1 && !node.parentElement.closest('.horror-layer')) nodes.push({ node, orig: node.textContent });
     }
     const scramble = () => {
       for (const item of nodes) {
@@ -114,7 +114,7 @@ export default function HorrorMode() {
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="420"><rect width="400" height="420" fill="#050505"/><ellipse cx="200" cy="210" rx="128" ry="178" fill="#111114" stroke="#3a0000" stroke-width="5"/>${eyes}${mouth}</svg>`;
       return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
     };
-    const imgs = Array.from(document.querySelectorAll('main img')).map((img, i) => ({ img, orig: img.src, variant: i % 3 }));
+    const imgs = Array.from(document.querySelectorAll('body img')).map((img, i) => ({ img, orig: img.src, variant: i % 3 }));
     for (const item of imgs) item.img.src = horrorSvg(item.variant);
     return () => {
       clearInterval(id);
@@ -180,9 +180,9 @@ export default function HorrorMode() {
         .horror-win .ico{flex:none;width:34px;height:34px;border-radius:50%;background:#e81123;color:#fff;font-weight:900;display:grid;place-items:center;font-size:20px}
         .horror-exit{position:absolute;right:16px;bottom:104px;pointer-events:auto;background:rgba(20,0,0,.85);color:#ffb3b3;border:1px solid #e81123;border-radius:999px;padding:10px 18px;font-size:14px;cursor:pointer}
         html.horror-on body{filter:saturate(.55) contrast(1.08)}
-        html.horror-on main,html.horror-on main *{font-family:Wingdings,"Wingdings 2","Segoe UI Symbol","Noto Sans Symbols 2",fantasy!important;text-transform:uppercase!important;letter-spacing:.14em!important}
+        html.horror-on body *:not(.horror-layer):not(.horror-layer *){font-family:Wingdings,"Wingdings 2","Segoe UI Symbol","Noto Sans Symbols 2",fantasy!important;text-transform:uppercase!important;letter-spacing:.14em!important}
         html.horror-on main h1,html.horror-on main h2,html.horror-on main h3{transform:skewX(-4deg)}
-        html.horror-on main img{filter:invert(.88) hue-rotate(140deg) contrast(1.5) saturate(.4)!important;animation:horrorImg .5s steps(2) infinite}
+        html.horror-on body img{filter:invert(.88) hue-rotate(140deg) contrast(1.5) saturate(.4)!important;animation:horrorImg .5s steps(2) infinite}
         @keyframes horrorImg{0%{transform:translate(0) scaleX(1)}25%{transform:translate(-4px,2px) scaleX(-1)}50%{transform:translate(3px,-2px) skewX(3deg)}75%{transform:translate(-2px,0) scaleY(1.04)}100%{transform:translate(0) scaleX(1)}}
         .horror-device{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);width:min(360px,88vw);height:300px;background:#ece9d8;border:2px solid #0831d9;border-radius:8px 8px 4px 4px;box-shadow:8px 8px 0 rgba(0,0,0,.6);pointer-events:auto;font-family:Tahoma,"Microsoft JhengHei",sans-serif;animation:horrorPop .25s steps(3);z-index:3}
         .horror-device .body{color:#111;font-size:15px;padding:18px 16px;line-height:1.65}
