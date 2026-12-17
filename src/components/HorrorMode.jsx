@@ -16,6 +16,9 @@ const MESSAGES = [
 export default function HorrorMode() {
   const [stage, setStage] = useState(0); // 0 off, 1 glitch, 2 horror
   const [windows, setWindows] = useState([]);
+  const [devicePopup, setDevicePopup] = useState(false);
+  const [cancelPos, setCancelPos] = useState({ x: 58, y: 68 });
+  const [agreeCount, setAgreeCount] = useState(0);
   const typedRef = useRef('');
   const timersRef = useRef([]);
 
@@ -24,6 +27,8 @@ export default function HorrorMode() {
     timersRef.current = [];
     setStage(0);
     setWindows([]);
+    setDevicePopup(false);
+    setAgreeCount(0);
     document.documentElement.classList.remove('horror-on');
     window.dispatchEvent(new Event('horror-off'));
   };
@@ -35,6 +40,7 @@ export default function HorrorMode() {
     window.dispatchEvent(new Event('horror-on'));
     timersRef.current.push(setTimeout(() => {
       setStage(2);
+      timersRef.current.push(setTimeout(() => setDevicePopup(true), 1800));
       MESSAGES.forEach((m, i) => {
         timersRef.current.push(setTimeout(() => {
           setWindows((w) => [...w, {
@@ -99,6 +105,20 @@ export default function HorrorMode() {
     };
   }, [stage]);
 
+  const deviceName = (() => {
+    const ua = navigator.userAgent || '';
+    const m = ua.match(/;\s*([^;)]+?)\s+Build\//) || ua.match(/\(([^;)]+);/);
+    if (/Android/i.test(ua)) return m ? m[1].trim() : 'Android 裝置';
+    if (/iPhone/i.test(ua)) return 'iPhone';
+    if (/Windows/i.test(ua)) return 'Windows 電腦';
+    if (/Macintosh/i.test(ua)) return 'Mac';
+    return '未知裝置';
+  })();
+
+  const dodgeCancel = () => {
+    setCancelPos({ x: 4 + Math.random() * 68, y: 8 + Math.random() * 76 });
+  };
+
   if (stage === 0) return null;
 
   return (
@@ -126,6 +146,10 @@ export default function HorrorMode() {
         html.horror-on body{filter:saturate(.55) contrast(1.08)}
         html.horror-on main,html.horror-on main *{font-family:Wingdings,"Wingdings 2","Segoe UI Symbol","Noto Sans Symbols 2",fantasy!important;text-transform:uppercase!important;letter-spacing:.14em!important}
         html.horror-on main h1,html.horror-on main h2,html.horror-on main h3{transform:skewX(-4deg)}
+        .horror-device{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);width:min(360px,88vw);height:300px;background:#ece9d8;border:2px solid #0831d9;border-radius:8px 8px 4px 4px;box-shadow:8px 8px 0 rgba(0,0,0,.6);pointer-events:auto;font-family:Tahoma,"Microsoft JhengHei",sans-serif;animation:horrorPop .25s steps(3);z-index:3}
+        .horror-device .body{color:#111;font-size:15px;padding:18px 16px;line-height:1.65}
+        .horror-device .agree{position:absolute;left:24px;bottom:22px;background:linear-gradient(180deg,#fdfdfd,#ece9d8);border:1px solid #003c74;border-radius:3px;padding:7px 20px;font-size:14px;cursor:pointer}
+        .horror-device .cancel{position:absolute;background:linear-gradient(180deg,#fdfdfd,#ece9d8);border:1px solid #003c74;border-radius:3px;padding:7px 20px;font-size:14px;cursor:pointer;transition:left .12s,top .12s;white-space:nowrap}
       `}</style>
       <div className="horror-scan" />
       {stage === 2 && windows.map((w) => (
@@ -136,6 +160,31 @@ export default function HorrorMode() {
           <div className="body"><div className="ico">!</div><div>{w.body}</div></div>
         </div>
       ))}
+      {stage === 2 && devicePopup && (
+        <div className="horror-device" role="alertdialog" aria-label="偵測到新裝置">
+          <div className="bar" style={{ background: 'linear-gradient(180deg,#0058e6,#3a93ff 12%,#288eff 40%,#127dff 88%,#036ffc)', color: '#fff', fontWeight: 700, fontSize: 13, padding: '5px 10px', borderRadius: '6px 6px 0 0' }}>
+            偵測到新裝置
+          </div>
+          <div className="body">
+            偵測到新裝置（{deviceName}）正在連接…<br />
+            {agreeCount === 0
+              ? '是否同意連線？'
+              : agreeCount === 1
+                ? '連線中…請勿關閉此視窗。'
+                : '連線已建立。他正在看著你。'}
+          </div>
+          <button className="agree" onClick={() => setAgreeCount((c) => c + 1)}>同意連線</button>
+          <button
+            className="cancel"
+            style={{ left: `${cancelPos.x}%`, top: `${cancelPos.y}%` }}
+            onPointerEnter={dodgeCancel}
+            onPointerDown={(e) => { e.preventDefault(); dodgeCancel(); }}
+            onClick={(e) => { e.preventDefault(); dodgeCancel(); }}
+          >
+            取消
+          </button>
+        </div>
+      )}
       <button className="horror-exit" onClick={exit}>離開恐怖模式（Esc）</button>
     </div>
   );
