@@ -24,6 +24,8 @@ export default function HorrorMode() {
   const [antiPiracy, setAntiPiracy] = useState(false);
   const [serial, setSerial] = useState('');
   const [serialError, setSerialError] = useState('');
+  const [serialAttempts, setSerialAttempts] = useState(0);
+  const [bsod, setBsod] = useState(false);
   const typedRef = useRef('');
   const timersRef = useRef([]);
 
@@ -36,6 +38,8 @@ export default function HorrorMode() {
     setAgreeCount(0);
     setScare(false);
     setAntiPiracy(false);
+    setSerialAttempts(0);
+    setBsod(false);
     setSerial('');
     setSerialError('');
     document.documentElement.classList.remove('horror-on');
@@ -218,7 +222,22 @@ export default function HorrorMode() {
           </svg>
         </div>
       )}
-      {antiPiracy && (
+      {bsod && (
+        <div onClick={exit} style={{ position: 'absolute', inset: 0, background: '#0078d7', color: '#fff', zIndex: 8, padding: '12vh 10vw', pointerEvents: 'auto', fontFamily: 'Segoe UI, Microsoft JhengHei, sans-serif', cursor: 'pointer' }}>
+          <div style={{ fontSize: '110px', fontWeight: 300, lineHeight: 1 }}>:(</div>
+          <p style={{ fontSize: 'clamp(18px,4.5vw,26px)', lineHeight: 1.6, marginTop: '28px', maxWidth: '640px' }}>
+            你的 Chen¹⁰⁰⁰ XP 發生問題，必須重新啟動。<br />
+            我們只收集某些錯誤資訊，然後為你重新啟動。
+          </p>
+          <p style={{ marginTop: '36px', fontSize: '15px', lineHeight: 1.9 }}>
+            完成百分比：100%<br />
+            終止代碼：PIRATED_COPY_DETECTED<br />
+            失敗的操作：serial_verification.sys
+          </p>
+          <p style={{ marginTop: '28px', fontSize: '13px', opacity: 0.85 }}>點任意處重新啟動</p>
+        </div>
+      )}
+      {antiPiracy && !bsod && (
         <div style={{ position: 'absolute', inset: 0, background: '#000', color: '#e8e8e8', zIndex: 6, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', textAlign: 'center', padding: '32px', pointerEvents: 'auto', fontFamily: 'Courier New, monospace' }}>
           <div style={{ fontSize: '13px', letterSpacing: '0.35em', color: '#ff3333', marginBottom: '18px' }}>WARNING</div>
           <div style={{ fontSize: 'clamp(20px,5vw,30px)', fontWeight: 700, lineHeight: 1.5, marginBottom: '18px' }}>偵測到未授權的副本</div>
@@ -241,8 +260,13 @@ export default function HorrorMode() {
             <button
               id="serial-submit"
               onClick={() => {
-                if (serial === 'Chen1000') { setAntiPiracy(false); setSerial(''); setSerialError(''); }
-                else setSerialError('序號錯誤。此副本可能為盜版。');
+                if (serial === 'Chen1000') { setAntiPiracy(false); setSerial(''); setSerialError(''); setSerialAttempts(0); }
+                else {
+                  const n = serialAttempts + 1;
+                  setSerialAttempts(n);
+                  if (n >= 5) setBsod(true);
+                  else setSerialError(`序號錯誤。此副本可能為盜版。（${n}/5）`);
+                }
               }}
               style={{ background: 'transparent', color: '#ffb3b3', border: '1px solid #e81123', borderRadius: '999px', padding: '10px 22px', cursor: 'pointer' }}
             >
