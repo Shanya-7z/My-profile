@@ -169,6 +169,8 @@ export default function HorrorMode() {
         html.horror-on body{filter:saturate(.55) contrast(1.08)}
         html.horror-on main,html.horror-on main *{font-family:Wingdings,"Wingdings 2","Segoe UI Symbol","Noto Sans Symbols 2",fantasy!important;text-transform:uppercase!important;letter-spacing:.14em!important}
         html.horror-on main h1,html.horror-on main h2,html.horror-on main h3{transform:skewX(-4deg)}
+        html.horror-on main img{filter:invert(.88) hue-rotate(140deg) contrast(1.5) saturate(.4)!important;animation:horrorImg .5s steps(2) infinite}
+        @keyframes horrorImg{0%{transform:translate(0) scaleX(1)}25%{transform:translate(-4px,2px) scaleX(-1)}50%{transform:translate(3px,-2px) skewX(3deg)}75%{transform:translate(-2px,0) scaleY(1.04)}100%{transform:translate(0) scaleX(1)}}
         .horror-device{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);width:min(360px,88vw);height:300px;background:#ece9d8;border:2px solid #0831d9;border-radius:8px 8px 4px 4px;box-shadow:8px 8px 0 rgba(0,0,0,.6);pointer-events:auto;font-family:Tahoma,"Microsoft JhengHei",sans-serif;animation:horrorPop .25s steps(3);z-index:3}
         .horror-device .body{color:#111;font-size:15px;padding:18px 16px;line-height:1.65}
         .horror-device .agree{position:absolute;left:24px;bottom:22px;background:linear-gradient(180deg,#fdfdfd,#ece9d8);border:1px solid #003c74;border-radius:3px;padding:7px 20px;font-size:14px;cursor:pointer}
