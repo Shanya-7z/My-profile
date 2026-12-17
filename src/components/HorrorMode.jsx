@@ -104,9 +104,22 @@ export default function HorrorMode() {
     };
     scramble();
     const id = setInterval(scramble, 420);
+    const horrorSvg = (variant) => {
+      const eyes = variant === 1
+        ? '<ellipse cx="160" cy="170" rx="26" ry="42" fill="#000"/><ellipse cx="240" cy="170" rx="26" ry="42" fill="#000"/>'
+        : '<ellipse cx="160" cy="170" rx="26" ry="42" fill="#000"/><ellipse cx="240" cy="170" rx="26" ry="42" fill="#000"/><circle cx="160" cy="170" r="7" fill="#f00"/><circle cx="240" cy="170" r="7" fill="#f00"/>';
+      const mouth = variant === 2
+        ? '<ellipse cx="200" cy="300" rx="58" ry="84" fill="#000"/>'
+        : '<ellipse cx="200" cy="295" rx="38" ry="62" fill="#000"/>';
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="420"><rect width="400" height="420" fill="#050505"/><ellipse cx="200" cy="210" rx="128" ry="178" fill="#111114" stroke="#3a0000" stroke-width="5"/>${eyes}${mouth}</svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    };
+    const imgs = Array.from(document.querySelectorAll('main img')).map((img, i) => ({ img, orig: img.src, variant: i % 3 }));
+    for (const item of imgs) item.img.src = horrorSvg(item.variant);
     return () => {
       clearInterval(id);
       for (const item of nodes) item.node.textContent = item.orig;
+      for (const item of imgs) item.img.src = item.orig;
     };
   }, [stage]);
 
