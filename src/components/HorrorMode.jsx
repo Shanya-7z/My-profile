@@ -103,7 +103,7 @@ export default function HorrorMode() {
       }
     };
     scramble();
-    const id = setInterval(scramble, 420);
+    const id = setInterval(scramble, 140);
     const horrorSvg = (variant) => {
       const eyes = variant === 1
         ? '<ellipse cx="160" cy="170" rx="26" ry="42" fill="#000"/><ellipse cx="240" cy="170" rx="26" ry="42" fill="#000"/>'
