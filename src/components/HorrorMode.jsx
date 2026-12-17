@@ -182,7 +182,7 @@ export default function HorrorMode() {
   if (stage === 0 && !devicePopup) return null;
 
   return (
-    <div className={`horror-layer stage-${stage}`} aria-hidden="false">
+    <div className={`horror-layer stage-${stage}`} aria-hidden="false" style={bsod ? { animation: 'none', background: '#0078d7' } : undefined}>
       <style>{`
         .horror-layer{position:fixed;inset:0;z-index:95;pointer-events:none;overflow:hidden}
         .horror-layer.stage-1{animation:horrorGlitch .18s steps(2) infinite}
@@ -237,7 +237,7 @@ export default function HorrorMode() {
         </div>
       )}
       {bsod && (
-        <div onClick={() => { if (bsodPct >= 100) window.location.reload(); }} style={{ position: 'fixed', inset: 0, background: '#0078d7', color: '#fff', zIndex: 8, padding: '12vh 10vw', pointerEvents: 'auto', fontFamily: 'Segoe UI, Microsoft JhengHei, sans-serif', cursor: 'pointer' }}>
+        <div onClick={() => { if (bsodPct >= 100) window.location.reload(); }} style={{ position: 'fixed', inset: 0, background: '#0078d7', color: '#fff', zIndex: 200, padding: '12vh 10vw', opacity: 1, pointerEvents: 'auto', fontFamily: 'Segoe UI, Microsoft JhengHei, sans-serif', cursor: 'pointer' }}>
           <div style={{ fontSize: '110px', fontWeight: 300, lineHeight: 1 }}>:(</div>
           <p style={{ fontSize: 'clamp(18px,4.5vw,26px)', lineHeight: 1.6, marginTop: '28px', maxWidth: '640px' }}>
             你的 Chen¹⁰⁰⁰ XP 發生問題，必須重新啟動。<br />
