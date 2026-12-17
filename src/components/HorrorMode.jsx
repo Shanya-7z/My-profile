@@ -96,6 +96,8 @@ export default function HorrorMode() {
         .horror-win .ico{flex:none;width:34px;height:34px;border-radius:50%;background:#e81123;color:#fff;font-weight:900;display:grid;place-items:center;font-size:20px}
         .horror-exit{position:absolute;right:16px;bottom:104px;pointer-events:auto;background:rgba(20,0,0,.85);color:#ffb3b3;border:1px solid #e81123;border-radius:999px;padding:10px 18px;font-size:14px;cursor:pointer}
         html.horror-on body{filter:saturate(.55) contrast(1.08)}
+        html.horror-on main,html.horror-on main *{font-family:Wingdings,"Wingdings 2","Segoe UI Symbol","Noto Sans Symbols 2",fantasy!important;text-transform:uppercase!important;letter-spacing:.14em!important}
+        html.horror-on main h1,html.horror-on main h2,html.horror-on main h3{transform:skewX(-4deg)}
       `}</style>
       <div className="horror-scan" />
       {stage === 2 && windows.map((w) => (
