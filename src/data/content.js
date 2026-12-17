@@ -165,6 +165,13 @@ export const works = [
     url: 'https://zhangiskris.github.io/Night-come/',
     tags: ['恐怖遊戲', '互動劇情', '三種結局'],
   },
+  {
+    title: 'AVIATION EMPIRE v1',
+    zh: '航空公司經營模擬',
+    summary: '創立航空公司、購買飛機、建立航線與排程航班，在世界地圖上經營自己的航空帝國。',
+    url: 'https://zhangiskris.github.io/Aviation-Empire/',
+    tags: ['經營模擬', '沙盒', 'v1'],
+  },
 ];
 
 export const philosophy = {
