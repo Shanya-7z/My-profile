@@ -20,6 +20,7 @@ export default function HorrorMode() {
   const [cancelPos, setCancelPos] = useState({ x: 58, y: 68 });
   const [agreeCount, setAgreeCount] = useState(0);
   const [scare, setScare] = useState(false);
+  const [scareVariant, setScareVariant] = useState(0);
   const typedRef = useRef('');
   const timersRef = useRef([]);
 
@@ -42,7 +43,6 @@ export default function HorrorMode() {
     window.dispatchEvent(new Event('horror-on'));
     timersRef.current.push(setTimeout(() => {
       setStage(2);
-      timersRef.current.push(setTimeout(() => setDevicePopup(true), 1800));
       MESSAGES.forEach((m, i) => {
         timersRef.current.push(setTimeout(() => {
           setWindows((w) => [...w, {
@@ -70,10 +70,13 @@ export default function HorrorMode() {
     };
     const onUp = () => { if (pressTimer) clearTimeout(pressTimer); };
     window.addEventListener('keydown', onKey);
+    const onPrompt = () => { if (stage === 0) setDevicePopup(true); };
+    window.addEventListener('horror-prompt', onPrompt);
     window.addEventListener('pointerdown', onDown);
     window.addEventListener('pointerup', onUp);
     return () => {
       window.removeEventListener('keydown', onKey);
+      window.removeEventListener('horror-prompt', onPrompt);
       window.removeEventListener('pointerdown', onDown);
       window.removeEventListener('pointerup', onUp);
     };
@@ -114,6 +117,7 @@ export default function HorrorMode() {
     const loop = () => {
       timer = setTimeout(() => {
         if (!alive) return;
+        setScareVariant(Math.floor(Math.random() * 3));
         setScare(true);
         window.dispatchEvent(new Event('horror-scare'));
         setTimeout(() => alive && setScare(false), 320);
@@ -138,7 +142,7 @@ export default function HorrorMode() {
     setCancelPos({ x: 4 + Math.random() * 68, y: 8 + Math.random() * 76 });
   };
 
-  if (stage === 0) return null;
+  if (stage === 0 && !devicePopup) return null;
 
   return (
     <div className={`horror-layer stage-${stage}`} aria-hidden="false">
@@ -177,9 +181,11 @@ export default function HorrorMode() {
             <ellipse cx="100" cy="130" rx="72" ry="112" fill="#0a0a0c" stroke="#2a0000" strokeWidth="3" />
             <ellipse cx="72" cy="105" rx="13" ry="20" fill="#000" />
             <ellipse cx="128" cy="105" rx="13" ry="20" fill="#000" />
-            <circle cx="72" cy="105" r="3.5" fill="#ff2222" />
+            {scareVariant !== 1 && <circle cx="72" cy="105" r="3.5" fill="#ff2222" />}
             <circle cx="128" cy="105" r="3.5" fill="#ff2222" />
-            <ellipse cx="100" cy="185" rx="22" ry="38" fill="#000" />
+            <ellipse cx="100" cy={scareVariant === 2 ? 195 : 185} rx={scareVariant === 2 ? 34 : 22} ry={scareVariant === 2 ? 52 : 38} fill="#000" />
+            {scareVariant === 1 && <path d="M55 205 Q100 235 145 205" stroke="#7a0000" strokeWidth="5" fill="none" />}
+            {scareVariant === 2 && <path d="M40 60 L70 95 M160 55 L132 92" stroke="#3a0000" strokeWidth="4" />}
           </svg>
         </div>
       )}
@@ -191,20 +197,16 @@ export default function HorrorMode() {
           <div className="body"><div className="ico">!</div><div>{w.body}</div></div>
         </div>
       ))}
-      {stage === 2 && devicePopup && (
+      {devicePopup && stage === 0 && (
         <div className="horror-device" role="alertdialog" aria-label="偵測到新裝置">
           <div className="bar" style={{ background: 'linear-gradient(180deg,#0058e6,#3a93ff 12%,#288eff 40%,#127dff 88%,#036ffc)', color: '#fff', fontWeight: 700, fontSize: 13, padding: '5px 10px', borderRadius: '6px 6px 0 0' }}>
             偵測到新裝置
           </div>
           <div className="body">
             偵測到新裝置（{deviceName}）正在連接…<br />
-            {agreeCount === 0
-              ? '是否同意連線？'
-              : agreeCount === 1
-                ? '連線中…請勿關閉此視窗。'
-                : '連線已建立。他正在看著你。'}
+是否同意連線？
           </div>
-          <button className="agree" onClick={() => setAgreeCount((c) => c + 1)}>同意連線</button>
+          <button className="agree" onClick={() => { setDevicePopup(false); start(); }}>同意連線</button>
           <button
             className="cancel"
             style={{ left: `${cancelPos.x}%`, top: `${cancelPos.y}%` }}
@@ -216,7 +218,7 @@ export default function HorrorMode() {
           </button>
         </div>
       )}
-      <button className="horror-exit" onClick={exit}>離開恐怖模式（Esc）</button>
+      {stage !== 0 && <button className="horror-exit" onClick={exit}>離開恐怖模式（Esc）</button>}
     </div>
   );
 }

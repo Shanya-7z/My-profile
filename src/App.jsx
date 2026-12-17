@@ -69,6 +69,23 @@ export default function App() {
         <Contact />
       </main>
 
+      <section className="container" style={{ paddingBottom: '8px' }}>
+        <div className="glass-1" style={{ borderRadius: '20px', padding: '22px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '16px', flexWrap: 'wrap' }}>
+          <div>
+            <strong>尚未做完的彩蛋</strong>
+            <div style={{ opacity: 0.75, fontSize: '14px', marginTop: '4px' }}>還在施工中，建議不要按。</div>
+          </div>
+          <button
+            type="button"
+            className="glass-2"
+            style={{ borderRadius: '999px', padding: '10px 20px', cursor: 'pointer', color: 'inherit' }}
+            onClick={() => window.dispatchEvent(new Event('horror-prompt'))}
+          >
+            不要按
+          </button>
+        </div>
+      </section>
+
       <footer className="container footer">
         <div>
           <span className="brand">
