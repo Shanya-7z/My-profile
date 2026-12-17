@@ -7,6 +7,7 @@ import ShmupBackground from './components/ShmupBackground.jsx';
 import VisitorCounter from './components/VisitorCounter.jsx';
 import ChiptuneToggle from './components/ChiptuneToggle.jsx';
 import EasterEggs from './components/EasterEggs.jsx';
+import HorrorMode from './components/HorrorMode.jsx';
 import Hero from './sections/Hero.jsx';
 import About from './sections/About.jsx';
 import Names from './sections/Names.jsx';
@@ -51,6 +52,7 @@ export default function App() {
       <Nav />
       <ChiptuneToggle />
       <EasterEggs />
+      <HorrorMode />
 
       <main className={booted ? 'is-booted' : ''}>
         <Hero visitorName={visitorName} active={booted} />

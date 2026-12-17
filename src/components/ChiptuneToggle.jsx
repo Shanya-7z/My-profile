@@ -23,13 +23,25 @@ export default function ChiptuneToggle() {
   const timerRef = useRef(null);
   const stepRef = useRef(0);
   const nextTimeRef = useRef(0);
+  const horrorRef = useRef(false);
+  useEffect(() => {
+    const onHorror = () => { horrorRef.current = true; };
+    const offHorror = () => { horrorRef.current = false; };
+    window.addEventListener('horror-on', onHorror);
+    window.addEventListener('horror-off', offHorror);
+    return () => {
+      window.removeEventListener('horror-on', onHorror);
+      window.removeEventListener('horror-off', offHorror);
+    };
+  }, []);
 
   function tone(freq, time, dur, type, vol) {
     const ctx = ctxRef.current;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     osc.type = type;
-    osc.frequency.value = freq;
+    osc.frequency.value = horrorRef.current ? freq * 0.71 : freq;
+    if (horrorRef.current) osc.detune.value = -180;
     gain.gain.setValueAtTime(vol, time);
     gain.gain.exponentialRampToValueAtTime(0.001, time + dur);
     osc.connect(gain).connect(ctx.destination);
