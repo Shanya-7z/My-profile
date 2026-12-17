@@ -71,6 +71,34 @@ export default function HorrorMode() {
     };
   });
 
+  useEffect(() => {
+    if (stage !== 2) return undefined;
+    const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#%&@$?!/\\|<>*+=~^';
+    const nodes = [];
+    const walker = document.createTreeWalker(document.querySelector('main'), NodeFilter.SHOW_TEXT);
+    let node;
+    while ((node = walker.nextNode())) {
+      if (node.textContent.trim().length > 1) nodes.push({ node, orig: node.textContent });
+    }
+    const scramble = () => {
+      for (const item of nodes) {
+        if (Math.random() < 0.45) continue;
+        item.node.textContent = item.orig.split('').map((ch) => {
+          if (ch === ' ' || ch === '\n') return ch;
+          return Math.random() < 0.55
+            ? GLYPHS[Math.floor(Math.random() * GLYPHS.length)]
+            : ch.toUpperCase();
+        }).join('');
+      }
+    };
+    scramble();
+    const id = setInterval(scramble, 420);
+    return () => {
+      clearInterval(id);
+      for (const item of nodes) item.node.textContent = item.orig;
+    };
+  }, [stage]);
+
   if (stage === 0) return null;
 
   return (
