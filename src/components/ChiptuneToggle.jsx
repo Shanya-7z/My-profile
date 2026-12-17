@@ -136,9 +136,11 @@ export default function ChiptuneToggle() {
     };
     window.addEventListener('shmup-shoot', pew);
     window.addEventListener('shmup-explode', boom);
+    window.addEventListener('horror-scare', boom);
     return () => {
       window.removeEventListener('shmup-shoot', pew);
       window.removeEventListener('shmup-explode', boom);
+      window.removeEventListener('horror-scare', boom);
     };
   }, [on]);
 

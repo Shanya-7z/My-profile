@@ -19,6 +19,7 @@ export default function HorrorMode() {
   const [devicePopup, setDevicePopup] = useState(false);
   const [cancelPos, setCancelPos] = useState({ x: 58, y: 68 });
   const [agreeCount, setAgreeCount] = useState(0);
+  const [scare, setScare] = useState(false);
   const typedRef = useRef('');
   const timersRef = useRef([]);
 
@@ -29,6 +30,7 @@ export default function HorrorMode() {
     setWindows([]);
     setDevicePopup(false);
     setAgreeCount(0);
+    setScare(false);
     document.documentElement.classList.remove('horror-on');
     window.dispatchEvent(new Event('horror-off'));
   };
@@ -105,6 +107,23 @@ export default function HorrorMode() {
     };
   }, [stage]);
 
+  useEffect(() => {
+    if (stage !== 2) return undefined;
+    let alive = true;
+    let timer;
+    const loop = () => {
+      timer = setTimeout(() => {
+        if (!alive) return;
+        setScare(true);
+        window.dispatchEvent(new Event('horror-scare'));
+        setTimeout(() => alive && setScare(false), 320);
+        loop();
+      }, 16000 + Math.random() * 18000);
+    };
+    loop();
+    return () => { alive = false; clearTimeout(timer); };
+  }, [stage]);
+
   const deviceName = (() => {
     const ua = navigator.userAgent || '';
     const m = ua.match(/;\s*([^;)]+?)\s+Build\//) || ua.match(/\(([^;)]+);/);
@@ -152,6 +171,18 @@ export default function HorrorMode() {
         .horror-device .cancel{position:absolute;background:linear-gradient(180deg,#fdfdfd,#ece9d8);border:1px solid #003c74;border-radius:3px;padding:7px 20px;font-size:14px;cursor:pointer;transition:left .12s,top .12s;white-space:nowrap}
       `}</style>
       <div className="horror-scan" />
+      {scare && (
+        <div aria-hidden="true" style={{ position: 'absolute', inset: 0, background: 'rgba(0,0,0,0.88)', display: 'grid', placeItems: 'center', zIndex: 4 }}>
+          <svg width="min(72vw,420px)" viewBox="0 0 200 260">
+            <ellipse cx="100" cy="130" rx="72" ry="112" fill="#0a0a0c" stroke="#2a0000" strokeWidth="3" />
+            <ellipse cx="72" cy="105" rx="13" ry="20" fill="#000" />
+            <ellipse cx="128" cy="105" rx="13" ry="20" fill="#000" />
+            <circle cx="72" cy="105" r="3.5" fill="#ff2222" />
+            <circle cx="128" cy="105" r="3.5" fill="#ff2222" />
+            <ellipse cx="100" cy="185" rx="22" ry="38" fill="#000" />
+          </svg>
+        </div>
+      )}
       {stage === 2 && windows.map((w) => (
         <div key={w.id} className="horror-win" style={{ left: `${w.x}%`, top: `${w.y}%` }}>
           <div className="bar"><span>{w.title}</span>
