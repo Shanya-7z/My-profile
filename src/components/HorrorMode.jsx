@@ -22,6 +22,8 @@ export default function HorrorMode() {
   const [scare, setScare] = useState(false);
   const [scareVariant, setScareVariant] = useState(0);
   const [antiPiracy, setAntiPiracy] = useState(false);
+  const [serial, setSerial] = useState('');
+  const [serialError, setSerialError] = useState('');
   const typedRef = useRef('');
   const timersRef = useRef([]);
 
@@ -34,6 +36,8 @@ export default function HorrorMode() {
     setAgreeCount(0);
     setScare(false);
     setAntiPiracy(false);
+    setSerial('');
+    setSerialError('');
     document.documentElement.classList.remove('horror-on');
     window.dispatchEvent(new Event('horror-off'));
   };
@@ -224,7 +228,28 @@ export default function HorrorMode() {
             請立即關閉此頁面，並支持正版。
           </p>
           <p style={{ marginTop: '22px', fontSize: '13px', color: '#888' }}>ChenOS Anti-Piracy System — Error 0x50IRACY</p>
-          <button onClick={() => setAntiPiracy(false)} style={{ marginTop: '28px', background: 'transparent', color: '#ffb3b3', border: '1px solid #e81123', borderRadius: '999px', padding: '10px 22px', cursor: 'pointer' }}>我知道了</button>
+          <p style={{ marginTop: '26px', fontSize: '14px', lineHeight: 1.8 }}>請輸入序號，確認您使用的是正版 Chen¹⁰⁰⁰ XP：</p>
+          <div style={{ display: 'flex', gap: '10px', marginTop: '12px', flexWrap: 'wrap', justifyContent: 'center' }}>
+            <input
+              value={serial}
+              onChange={(e) => { setSerial(e.target.value); setSerialError(''); }}
+              onKeyDown={(e) => { if (e.key === 'Enter') document.getElementById('serial-submit')?.click(); }}
+              placeholder="輸入序號"
+              autoComplete="off"
+              style={{ background: '#0d0d0d', color: '#fff', border: '1px solid #555', borderRadius: '6px', padding: '10px 14px', fontFamily: 'Courier New, monospace', fontSize: '16px', textAlign: 'center' }}
+            />
+            <button
+              id="serial-submit"
+              onClick={() => {
+                if (serial === 'Chen1000') { setAntiPiracy(false); setSerial(''); setSerialError(''); }
+                else setSerialError('序號錯誤。此副本可能為盜版。');
+              }}
+              style={{ background: 'transparent', color: '#ffb3b3', border: '1px solid #e81123', borderRadius: '999px', padding: '10px 22px', cursor: 'pointer' }}
+            >
+              驗證序號
+            </button>
+          </div>
+          {serialError && <p style={{ marginTop: '14px', color: '#ff5555', fontSize: '14px' }}>{serialError}</p>}
         </div>
       )}
       {stage === 2 && windows.map((w) => (
