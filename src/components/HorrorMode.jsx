@@ -27,6 +27,7 @@ export default function HorrorMode() {
   const [serialAttempts, setSerialAttempts] = useState(0);
   const [bsod, setBsod] = useState(false);
   const [bsodPct, setBsodPct] = useState(0);
+  const [denied, setDenied] = useState(false);
   const typedRef = useRef('');
   const timersRef = useRef([]);
 
@@ -41,6 +42,7 @@ export default function HorrorMode() {
     setAntiPiracy(false);
     setSerialAttempts(0);
     setBsod(false);
+    setDenied(false);
     setSerial('');
     setSerialError('');
     document.documentElement.classList.remove('horror-on');
@@ -181,6 +183,19 @@ export default function HorrorMode() {
   const dodgeCancel = () => {
     setCancelPos({ x: 4 + Math.random() * 68, y: 8 + Math.random() * 76 });
   };
+
+  useEffect(() => {
+    if (stage !== 2 || antiPiracy || bsod) return undefined;
+    const onClick = (e) => {
+      const el = e.target.closest && e.target.closest('a, button');
+      if (!el || el.closest('.horror-layer')) return;
+      e.preventDefault();
+      e.stopPropagation();
+      setDenied(true);
+    };
+    document.addEventListener('click', onClick, true);
+    return () => document.removeEventListener('click', onClick, true);
+  }, [stage, antiPiracy, bsod]);
 
   if (stage === 0 && !devicePopup) return null;
 
@@ -339,6 +354,21 @@ export default function HorrorMode() {
           >
             取消
           </button>
+        </div>
+      )}
+      {denied && stage === 2 && !antiPiracy && !bsod && (
+        <div role="alertdialog" aria-label="存取被拒" style={{ position: 'fixed', left: '50%', top: '50%', transform: 'translate(-50%,-50%)', width: 'min(320px,86vw)', background: '#c0c0c0', border: '2px outset #fff', boxShadow: '4px 4px 0 rgba(0,0,0,.45)', zIndex: 60, pointerEvents: 'auto', fontFamily: 'Tahoma, sans-serif' }}>
+          <div style={{ background: '#000080', color: '#fff', fontWeight: 700, fontSize: 13, padding: '4px 8px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <span>ChenOS</span>
+            <button aria-label="關閉" onClick={() => setDenied(false)} style={{ background: '#c0c0c0', border: '2px outset #fff', width: 20, height: 18, lineHeight: 1, cursor: 'pointer', color: '#000' }}>×</button>
+          </div>
+          <div style={{ display: 'flex', gap: 12, alignItems: 'center', padding: '18px 16px 8px', color: '#000', fontSize: 14 }}>
+            <span style={{ flex: '0 0 auto', width: 34, height: 34, borderRadius: '50%', background: '#c00000', color: '#fff', display: 'grid', placeItems: 'center', fontWeight: 900, fontSize: 22 }}>×</span>
+            <span>你沒有這個檔案的存取權限。</span>
+          </div>
+          <div style={{ textAlign: 'center', padding: '10px 0 16px' }}>
+            <button onClick={() => setDenied(false)} style={{ background: '#c0c0c0', border: '2px outset #fff', padding: '4px 34px', cursor: 'pointer', color: '#000', fontSize: 14 }}>確定</button>
+          </div>
         </div>
       )}
       {stage !== 0 && <button className="horror-exit" onClick={exit}>離開恐怖模式（Esc）</button>}
