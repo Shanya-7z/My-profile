@@ -29,6 +29,42 @@ function sourceOf(meta) {
   return { name: info.submission_client || appName, kind: 'other' };
 }
 
+
+const PIPED_APIS = [
+  'https://pipedapi.kavin.rocks',
+  'https://pipedapi-libre.kavin.rocks',
+  'https://pipedapi.leptons.xyz',
+  'https://pipedapi.nosebs.ru',
+  'https://api.piped.yt',
+];
+async function findVideoId(meta) {
+  const q = `${meta.artist_name} ${meta.track_name}`;
+  for (const base of PIPED_APIS) {
+    try {
+      const res = await fetch(`${base}/search?q=${encodeURIComponent(q)}&filter=music_songs`, { signal: AbortSignal.timeout(6000) });
+      if (!res.ok) continue;
+      const data = await res.json();
+      const item = (data.items || []).find((i) => i.url && i.url.includes('watch?v='));
+      if (item) return { id: item.url.split('watch?v=')[1].split('&')[0], api: base };
+    } catch { /* try next */ }
+  }
+  try {
+    const res = await fetch('https://api.invidious.io/instances.json?sort_by=type,users', { signal: AbortSignal.timeout(6000) });
+    const list = await res.json();
+    const hosts = list.filter(([, v]) => v && v.cors && v.api && v.type === 'https').map(([h]) => h).slice(0, 5);
+    for (const host of hosts) {
+      try {
+        const r = await fetch(`https://${host}/api/v1/search?q=${encodeURIComponent(q)}&type=video`, { signal: AbortSignal.timeout(6000) });
+        if (!r.ok) continue;
+        const data = await r.json();
+        const item = (data || []).find((i) => i.videoId);
+        if (item) return { id: item.videoId, api: null };
+      } catch { /* try next */ }
+    }
+  } catch { /* no instance */ }
+  return null;
+}
+
 function SourceIcon({ kind }) {
   if (kind === 'spotify') {
     return (
@@ -337,6 +373,10 @@ function Equalizer() {
 
 export default function Music() {
   const [nowPlaying, setNowPlaying] = useState(null); // track_metadata | null
+  const [together, setTogether] = useState(false);
+  const [togetherVideo, setTogetherVideo] = useState(null);
+  const [togetherStatus, setTogetherStatus] = useState('');
+  const togetherKeyRef = useRef(null);
   const [recent, setRecent] = useState([]);
   const [status, setStatus] = useState('loading'); // loading | ok | error
   const [session, setSession] = useState(loadSession);
@@ -543,6 +583,33 @@ export default function Music() {
   const progress =
     isPlaying && durationMs && startKnown ? elapsedMs / durationMs : null;
 
+  useEffect(() => {
+    window.dispatchEvent(new Event(together ? 'listen-together-on' : 'listen-together-off'));
+    if (!together) { setTogetherVideo(null); setTogetherStatus(''); togetherKeyRef.current = null; return; }
+    if (!displayMeta) return;
+    const key = trackKey(displayMeta);
+    if (key === togetherKeyRef.current) return;
+    togetherKeyRef.current = key;
+    setTogetherStatus('尋找歌曲中…');
+    setTogetherVideo(null);
+    let alive = true;
+    findVideoId(displayMeta).then(async (found) => {
+      if (!alive) return;
+      if (!found) { setTogetherStatus('這首歌找不到可播放的版本'); return; }
+      // Prefer a direct audio stream (no YouTube ads); fall back to embed.
+      if (found.api) {
+        try {
+          const r = await fetch(`${found.api}/streams/${found.id}`, { signal: AbortSignal.timeout(8000) });
+          const data = await r.json();
+          const audio = (data.audioStreams || []).filter((a) => a.url).sort((a, b) => (b.bitrate || 0) - (a.bitrate || 0))[0];
+          if (alive && audio) { setTogetherVideo({ audio: audio.url }); setTogetherStatus(''); return; }
+        } catch { /* fall back */ }
+      }
+      if (alive) { setTogetherVideo({ embed: found.id }); setTogetherStatus(''); }
+    });
+    return () => { alive = false; };
+  }, [together, displayMeta]);
+
   return (
     <section className="section" id="music" aria-label="Now Playing" ref={sectionRef}>
       <div className="container">
@@ -620,6 +687,28 @@ export default function Music() {
                       </div>
                     ) : recent[0] ? (
                       <p className="music-rpc-time">{relativeTime(recent[0].listened_at)}</p>
+                    ) : null}
+                    <button
+                      type="button"
+                      className="btn btn-tonal glass-2"
+                      style={{ marginTop: '12px' }}
+                      onClick={() => setTogether((v) => !v)}
+                    >
+                      {together ? '離開一起聽' : '跟我一起聽'}
+                    </button>
+                    {together && togetherStatus ? (
+                      <p className="music-rpc-time">{togetherStatus}</p>
+                    ) : null}
+                    {together && togetherVideo?.audio ? (
+                      <audio src={togetherVideo.audio} autoPlay />
+                    ) : null}
+                    {together && togetherVideo?.embed ? (
+                      <iframe
+                        title="跟我一起聽"
+                        src={`https://www.youtube-nocookie.com/embed/${togetherVideo.embed}?autoplay=1&rel=0`}
+                        allow="autoplay; encrypted-media"
+                        style={{ position: 'absolute', width: 1, height: 1, opacity: 0, pointerEvents: 'none', border: 0 }}
+                      />
                     ) : null}
                   </div>
                 </>

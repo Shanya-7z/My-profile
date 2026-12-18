@@ -19,6 +19,7 @@ const STEP = 60 / 150 / 2; // eighth notes at 150 BPM
 
 export default function ChiptuneToggle() {
   const [on, setOn] = useState(false);
+  const [locked, setLocked] = useState(false);
   const ctxRef = useRef(null);
   const timerRef = useRef(null);
   const stepRef = useRef(0);
@@ -29,9 +30,15 @@ export default function ChiptuneToggle() {
     const offHorror = () => { horrorRef.current = false; };
     window.addEventListener('horror-on', onHorror);
     window.addEventListener('horror-off', offHorror);
+    const onTogether = () => { setLocked(true); };
+    const offTogether = () => { setLocked(false); };
+    window.addEventListener('listen-together-on', onTogether);
+    window.addEventListener('listen-together-off', offTogether);
     return () => {
       window.removeEventListener('horror-on', onHorror);
       window.removeEventListener('horror-off', offHorror);
+      window.removeEventListener('listen-together-on', onTogether);
+      window.removeEventListener('listen-together-off', offTogether);
     };
   }, []);
 
@@ -97,6 +104,7 @@ export default function ChiptuneToggle() {
   }
 
   useEffect(() => () => stop(), []);
+  useEffect(() => { if (locked && on) { stop(); setOn(false); } }, [locked, on]);
 
   useEffect(() => {
     if (!on) return undefined;
@@ -149,7 +157,9 @@ export default function ChiptuneToggle() {
       type="button"
       className={`chiptune-fab glass-2${on ? ' is-on' : ''}`}
       aria-pressed={on}
-      aria-label={on ? '關閉 8-bit 音樂' : '開啟 8-bit 音樂'}
+      disabled={locked}
+      style={locked ? { opacity: 0.35, pointerEvents: 'none' } : undefined}
+      aria-label={locked ? '一起聽模式中，8-bit 音樂已鎖定' : on ? '關閉 8-bit 音樂' : '開啟 8-bit 音樂'}
       title={on ? '關閉 8-bit 音樂' : '開啟 8-bit 音樂'}
       onClick={() => {
         if (on) stop();
