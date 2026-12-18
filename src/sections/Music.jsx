@@ -751,7 +751,7 @@ export default function Music() {
                       style={{ marginTop: '12px' }}
                       onClick={() => setTogether((v) => !v)}
                     >
-                      {together ? '離開一起聽' : '跟我一起聽'}
+                      {together ? '離開一起聽' : isPlaying ? '跟我一起聽' : '聽我剛剛在聽什麼歌'}
                     </button>
                     {together && togetherStatus ? (
                       <p className="music-rpc-time">{togetherStatus}</p>
