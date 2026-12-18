@@ -31,6 +31,7 @@ function sourceOf(meta) {
 
 
 const PIPED_APIS = [
+  'https://pipedapi.ducks.party',
   'https://pipedapi.kavin.rocks',
   'https://pipedapi-libre.kavin.rocks',
   'https://pipedapi.leptons.xyz',
@@ -755,6 +756,17 @@ export default function Music() {
                     </button>
                     {together && togetherStatus ? (
                       <p className="music-rpc-time">{togetherStatus}</p>
+                    ) : null}
+                    {together && togetherStatus === '這首歌找不到可播放的版本' && togetherArtist && togetherTrack ? (
+                      <a
+                        className="btn btn-tonal glass-2"
+                        style={{ marginTop: '8px', display: 'inline-block' }}
+                        href={`https://www.youtube.com/results?search_query=${encodeURIComponent(`${togetherArtist} ${togetherTrack}`)}`}
+                        target="_blank"
+                        rel="noreferrer"
+                      >
+                        在 YouTube 搜尋這首歌（可能有廣告）
+                      </a>
                     ) : null}
                     {together && togetherBlocked && togetherVideo?.audio ? (
                       <button
