@@ -153,6 +153,9 @@ export default function HorrorMode() {
   }, [stage]);
 
   useEffect(() => {
+    document.documentElement.classList.toggle('overlay-on', bsod || antiPiracy);
+  }, [bsod, antiPiracy]);
+  useEffect(() => {
     if (!bsod) return undefined;
     setBsodPct(0);
     const id = setInterval(() => {
@@ -204,6 +207,7 @@ export default function HorrorMode() {
         .horror-win .ico{flex:none;width:34px;height:34px;border-radius:50%;background:#e81123;color:#fff;font-weight:900;display:grid;place-items:center;font-size:20px}
         .horror-exit{position:absolute;right:16px;bottom:104px;pointer-events:auto;background:rgba(20,0,0,.85);color:#ffb3b3;border:1px solid #e81123;border-radius:999px;padding:10px 18px;font-size:14px;cursor:pointer}
         html.horror-on body{filter:saturate(.55) contrast(1.08)}
+        html.horror-on.overlay-on body{filter:none!important;overflow:hidden!important}
         html.horror-on body *:not(.horror-layer):not(.horror-layer *){font-family:Wingdings,"Wingdings 2","Segoe UI Symbol","Noto Sans Symbols 2",fantasy!important;text-transform:uppercase!important;letter-spacing:.14em!important}
         html.horror-on main h1,html.horror-on main h2,html.horror-on main h3{transform:skewX(-4deg)}
         html.horror-on body img{filter:invert(.88) hue-rotate(140deg) contrast(1.5) saturate(.4)!important;animation:horrorImg .5s steps(2) infinite}
