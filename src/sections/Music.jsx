@@ -37,15 +37,26 @@ const PIPED_APIS = [
   'https://pipedapi.nosebs.ru',
   'https://api.piped.yt',
 ];
-async function findVideoId(meta) {
+async function findVideoId(meta, durationMs = null) {
   const q = `${meta.artist_name} ${meta.track_name}`;
   for (const base of PIPED_APIS) {
     try {
       const res = await fetch(`${base}/search?q=${encodeURIComponent(q)}&filter=music_songs`, { signal: AbortSignal.timeout(6000) });
       if (!res.ok) continue;
       const data = await res.json();
-      const item = (data.items || []).find((i) => i.url && i.url.includes('watch?v='));
-      if (item) return { id: item.url.split('watch?v=')[1].split('&')[0], api: base };
+      const items = (data.items || []).filter((i) => i.url && i.url.includes('watch?v='));
+      if (!items.length) continue;
+      // Prefer a result whose length matches the track actually playing,
+      // so a live/MV/sped-up version does not win just by ranking first.
+      const targetSec = durationMs ? durationMs / 1000 : null;
+      const item = targetSec
+        ? [...items].sort((a, b) => {
+            const da = a.duration > 0 ? Math.abs(a.duration - targetSec) : Infinity;
+            const db = b.duration > 0 ? Math.abs(b.duration - targetSec) : Infinity;
+            return da - db;
+          })[0]
+        : items[0];
+      return { id: item.url.split('watch?v=')[1].split('&')[0], api: base };
     } catch { /* try next */ }
   }
   try {
@@ -376,7 +387,9 @@ export default function Music() {
   const [together, setTogether] = useState(false);
   const [togetherVideo, setTogetherVideo] = useState(null);
   const [togetherStatus, setTogetherStatus] = useState('');
+  const [togetherBlocked, setTogetherBlocked] = useState(false);
   const togetherKeyRef = useRef(null);
+  const togetherAudioRef = useRef(null);
   const [recent, setRecent] = useState([]);
   const [status, setStatus] = useState('loading'); // loading | ok | error
   const [session, setSession] = useState(loadSession);
@@ -583,32 +596,76 @@ export default function Music() {
   const progress =
     isPlaying && durationMs && startKnown ? elapsedMs / durationMs : null;
 
+  // Depend on the track's identity strings, NOT the displayMeta object:
+  // the 1s elapsed ticker and the 20s poll recreate that object for the
+  // same track, and an object dependency made the effect cleanup cancel
+  // the in-flight search (alive=false) while the key guard then refused
+  // to restart it — together mode stuck on 「尋找歌曲中…」 forever,
+  // guaranteed in the loop-grace state where sessionMeta is rebuilt
+  // every render.
+  const togetherTrackKey = trackKey(displayMeta);
+  const togetherArtist = displayMeta?.artist_name ?? null;
+  const togetherTrack = displayMeta?.track_name ?? null;
   useEffect(() => {
     window.dispatchEvent(new Event(together ? 'listen-together-on' : 'listen-together-off'));
-    if (!together) { setTogetherVideo(null); setTogetherStatus(''); togetherKeyRef.current = null; return; }
-    if (!displayMeta) return;
-    const key = trackKey(displayMeta);
-    if (key === togetherKeyRef.current) return;
-    togetherKeyRef.current = key;
+    if (!together) {
+      setTogetherVideo(null); setTogetherStatus(''); setTogetherBlocked(false);
+      togetherKeyRef.current = null;
+      return undefined;
+    }
+    if (!togetherTrackKey || !togetherArtist || !togetherTrack) return undefined;
+    if (togetherTrackKey === togetherKeyRef.current) return undefined;
+    togetherKeyRef.current = togetherTrackKey;
     setTogetherStatus('尋找歌曲中…');
     setTogetherVideo(null);
+    setTogetherBlocked(false);
     let alive = true;
-    findVideoId(displayMeta).then(async (found) => {
+    findVideoId(
+      { artist_name: togetherArtist, track_name: togetherTrack },
+      durationMs,
+    ).then(async (found) => {
       if (!alive) return;
       if (!found) { setTogetherStatus('這首歌找不到可播放的版本'); return; }
-      // Prefer a direct audio stream (no YouTube ads); fall back to embed.
+      // Prefer a direct audio stream (no YouTube ads). The embed is
+      // never started on its own — it may open with an ad, which the
+      // site owner explicitly does not want sprung on a visitor — so
+      // it waits behind an explicit tap that says so.
       if (found.api) {
         try {
           const r = await fetch(`${found.api}/streams/${found.id}`, { signal: AbortSignal.timeout(8000) });
           const data = await r.json();
           const audio = (data.audioStreams || []).filter((a) => a.url).sort((a, b) => (b.bitrate || 0) - (a.bitrate || 0))[0];
-          if (alive && audio) { setTogetherVideo({ audio: audio.url }); setTogetherStatus(''); return; }
-        } catch { /* fall back */ }
+          if (alive && audio) {
+            setTogetherVideo({ audio: audio.url, embedPending: found.id });
+            setTogetherStatus('');
+            return;
+          }
+        } catch { /* offer the embed below */ }
       }
-      if (alive) { setTogetherVideo({ embed: found.id }); setTogetherStatus(''); }
+      if (alive) {
+        setTogetherVideo({ embedPending: found.id });
+        setTogetherStatus('這首找不到無廣告音訊');
+      }
     });
     return () => { alive = false; };
-  }, [together, displayMeta]);
+    // durationMs is read for search matching only; a duration arriving
+    // late for the same track must not restart the search.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [together, togetherTrackKey, togetherArtist, togetherTrack]);
+
+  // The audio element mounts after an async search, outside the tap
+  // that started together mode, so mobile browsers may refuse autoplay
+  // with sound. Try explicitly and surface a tap-to-play button
+  // instead of failing silently.
+  useEffect(() => {
+    if (!together || !togetherVideo?.audio) return;
+    const el = togetherAudioRef.current;
+    if (!el) return;
+    el.play().then(
+      () => setTogetherBlocked(false),
+      () => setTogetherBlocked(true),
+    );
+  }, [together, togetherVideo?.audio]);
 
   return (
     <section className="section" id="music" aria-label="Now Playing" ref={sectionRef}>
@@ -699,8 +756,46 @@ export default function Music() {
                     {together && togetherStatus ? (
                       <p className="music-rpc-time">{togetherStatus}</p>
                     ) : null}
+                    {together && togetherBlocked && togetherVideo?.audio ? (
+                      <button
+                        type="button"
+                        className="btn btn-tonal glass-2"
+                        style={{ marginTop: '8px' }}
+                        onClick={() => {
+                          togetherAudioRef.current?.play().then(
+                            () => setTogetherBlocked(false),
+                            () => setTogetherStatus('播放失敗，換首歌再試試'),
+                          );
+                        }}
+                      >
+                        點我播放
+                      </button>
+                    ) : null}
+                    {together && togetherVideo?.embedPending && !togetherVideo?.audio ? (
+                      <button
+                        type="button"
+                        className="btn btn-tonal glass-2"
+                        style={{ marginTop: '8px' }}
+                        onClick={() => {
+                          setTogetherVideo({ embed: togetherVideo.embedPending });
+                          setTogetherStatus('');
+                        }}
+                      >
+                        用 YouTube 播放（可能有廣告）
+                      </button>
+                    ) : null}
                     {together && togetherVideo?.audio ? (
-                      <audio src={togetherVideo.audio} autoPlay />
+                      <audio
+                        ref={togetherAudioRef}
+                        src={togetherVideo.audio}
+                        autoPlay
+                        loop
+                        onError={() => {
+                          setTogetherBlocked(false);
+                          setTogetherVideo((v) => (v?.embedPending ? { embedPending: v.embedPending } : null));
+                          setTogetherStatus('音訊串流播不了');
+                        }}
+                      />
                     ) : null}
                     {together && togetherVideo?.embed ? (
                       <iframe
