@@ -211,6 +211,23 @@ export default function HorrorMode() {
         .horror-device{position:absolute;left:50%;top:46%;transform:translate(-50%,-50%);width:min(360px,88vw);height:300px;background:#ece9d8;border:2px solid #0831d9;border-radius:8px 8px 4px 4px;box-shadow:8px 8px 0 rgba(0,0,0,.6);pointer-events:auto;font-family:Tahoma,"Microsoft JhengHei",sans-serif;animation:horrorPop .25s steps(3);z-index:3}
         .horror-device .body{color:#111;font-size:15px;padding:18px 16px;line-height:1.65}
         .horror-device .agree{position:absolute;left:24px;bottom:22px;background:linear-gradient(180deg,#fdfdfd,#ece9d8);border:1px solid #003c74;border-radius:3px;padding:7px 20px;font-size:14px;cursor:pointer}
+
+        /* Win95/98 retro skin + blood */
+        html.horror-on body{background:#008080!important}
+        html.horror-on .glass-1,html.horror-on .glass-2,html.horror-on .glass-3,html.horror-on .glass-tonal,html.horror-on .glass-card,html.horror-on article,html.horror-on .card{
+          background-color:#c0c0c0!important;color:#000!important;border-radius:0!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+          border:2px outset #ffffff!important;border-top:26px solid #000080!important;
+          box-shadow:inset -1px -1px #0a0a0a,inset 1px 1px #dfdfdf,4px 4px 0 rgba(0,0,0,.45)!important;
+          background-image:radial-gradient(circle at 88% 30px,rgba(139,0,0,.85) 0 7px,transparent 8px),radial-gradient(circle at 92% 52px,rgba(160,0,0,.7) 0 4px,transparent 5px),radial-gradient(circle at 6% 92%,rgba(120,0,0,.55) 0 10px,transparent 11px),linear-gradient(180deg,transparent 0 26px,rgba(139,0,0,.0) 26px),linear-gradient(90deg,transparent 86%,rgba(139,0,0,.75) 86.5% 87.5%,transparent 88%)!important;
+          background-repeat:no-repeat!important}
+        html.horror-on .glass-1 *,html.horror-on .glass-2 *,html.horror-on .glass-3 *,html.horror-on article *{color:#000!important;text-shadow:none!important}
+        html.horror-on button,html.horror-on .btn,html.horror-on a.btn{
+          background:#c0c0c0!important;color:#000!important;border:2px outset #ffffff!important;border-radius:0!important;box-shadow:inset -1px -1px #0a0a0a,inset 1px 1px #dfdfdf!important;backdrop-filter:none!important}
+        html.horror-on button:active,html.horror-on .btn:active{border-style:inset!important}
+        html.horror-on input,html.horror-on textarea,html.horror-on select{background:#fff!important;color:#000!important;border:2px inset #808080!important;border-radius:0!important}
+        html.horror-on a{color:#000080!important}
+        html.horror-on nav,html.horror-on header,html.horror-on footer{background:#c0c0c0!important;border-radius:0!important;border:2px outset #fff!important;color:#000!important}
+        html.horror-on nav *,html.horror-on header *,html.horror-on footer *{color:#000!important}
         .horror-device .cancel{position:absolute;background:linear-gradient(180deg,#fdfdfd,#ece9d8);border:1px solid #003c74;border-radius:3px;padding:7px 20px;font-size:14px;cursor:pointer;transition:left .12s,top .12s;white-space:nowrap}
       `}</style>
       <div className="horror-scan" />
