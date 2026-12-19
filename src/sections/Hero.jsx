@@ -106,6 +106,18 @@ export default function Hero({ visitorName = '', active = false }) {
         <p className="hero-subtitle hero-fade" style={{ '--delay': '480ms' }}>
           {profile.subtitle}
         </p>
+        <div className="hero-kris hero-fade" style={{ '--delay': '560ms' }}>
+          {profile.krisLines.map((line) => (
+            <p key={line.join(' ')} className="hero-kris-line glass-2">
+              {line.map((word) => (
+                <span key={word} className="hero-kris-word">
+                  <span className="hero-kris-initial">{word[0]}</span>
+                  {word.slice(1)}
+                </span>
+              ))}
+            </p>
+          ))}
+        </div>
         <p className="hero-intro hero-fade" style={{ '--delay': '600ms' }}>
           {profile.introZh}
         </p>

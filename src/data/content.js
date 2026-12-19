@@ -14,6 +14,10 @@ export const profile = {
   steamHandle: 'Chen1000',
   headline: "I'm Kris.",
   subtitle: 'Exploring technology, systems and ideas.',
+  krisLines: [
+    ['Keep', 'Replaying', 'Infinite', 'Songs'],
+    ['Kernel', 'Root', 'In', 'System'],
+  ],
   introZh: '一個持續探索科技、資訊技術與數位世界的人。',
 };
 
