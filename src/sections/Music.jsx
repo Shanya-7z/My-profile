@@ -8,6 +8,34 @@ import { musicConfig } from '../data/music.js';
 const API = 'https://api.listenbrainz.org/1/user';
 const { listenBrainzUser, appName, pollMs, recentCount } = musicConfig;
 
+/* Metrolist/YouTube Music metadata sometimes drops featured artists
+   and uses a generic release name ("歌曲"). Fix known cases and hide
+   generic album names instead of showing them as if they were albums. */
+const ARTIST_FIXES = {
+  'lost in the fire::gesaffelstein': {
+    artist_name: 'Gesaffelstein & The Weeknd',
+    release_name: 'Hyperion',
+  },
+};
+const GENERIC_RELEASES = new Set(['歌曲', 'song', 'single', '單曲', 'ep']);
+function normalizeMeta(meta) {
+  if (!meta) return meta;
+  const key = `${(meta.track_name ?? '').trim().toLowerCase()}::${(meta.artist_name ?? '').trim().toLowerCase()}`;
+  const fix = ARTIST_FIXES[key];
+  let release = meta.release_name ?? null;
+  if (release && GENERIC_RELEASES.has(release.trim().toLowerCase())) release = null;
+  if (!fix && release === (meta.release_name ?? null)) return meta;
+  return {
+    ...meta,
+    artist_name: fix?.artist_name ?? meta.artist_name,
+    release_name: release ?? fix?.release_name ?? null,
+  };
+}
+function normalizeListen(listen) {
+  if (!listen?.track_metadata) return listen;
+  return { ...listen, track_metadata: normalizeMeta(listen.track_metadata) };
+}
+
 function trackKey(meta) {
   if (!meta) return null;
   return (
@@ -242,7 +270,7 @@ function loadSession() {
     const s = JSON.parse(raw);
     if (!s?.track_name || !s?.artist_name || !s?.firstSeenAt) return null;
     if (Date.now() - s.firstSeenAt > SESSION_MAX_AGE_MS) return null;
-    return s;
+    return { ...s, ...normalizeMeta(s) };
   } catch {
     return null;
   }
@@ -408,11 +436,16 @@ export default function Music() {
 
   const fetchRecent = useCallback(async () => {
     try {
-      const res = await fetch(`${API}/${listenBrainzUser}/listens?count=${recentCount}`);
+      const res = await fetch(`${API}/${listenBrainzUser}/listens?count=${recentCount * 3}`);
       if (!res.ok) throw new Error(String(res.status));
       const data = await res.json();
-      const listens = data?.payload?.listens ?? [];
-      setRecent(listens);
+      const listens = (data?.payload?.listens ?? []).map(normalizeListen);
+      // Collapse consecutive repeats (looping one song) in the recent
+      // list, keeping the newest play of each run.
+      const deduped = listens.filter(
+        (listen, i) => i === 0 || !sameTrack(listen.track_metadata, listens[i - 1].track_metadata),
+      );
+      setRecent(deduped.slice(0, recentCount));
       setStatus('ok');
       // Session bookkeeping against the newest listen: a different
       // track that started after our session began ends the session;
@@ -461,7 +494,7 @@ export default function Music() {
       const res = await fetch(`${API}/${listenBrainzUser}/playing-now`);
       if (!res.ok) throw new Error(String(res.status));
       const data = await res.json();
-      const meta = data?.payload?.listens?.[0]?.track_metadata ?? null;
+      const meta = normalizeMeta(data?.payload?.listens?.[0]?.track_metadata ?? null);
       const key = trackKey(meta);
       const changed = key !== playingKeyRef.current;
       playingKeyRef.current = key;
