@@ -172,6 +172,13 @@ export const works = [
     url: 'https://zhangiskris.github.io/Aviation-Empire/',
     tags: ['經營模擬', '沙盒', 'v1'],
   },
+  {
+    title: 'Old Chrome',
+    zh: '2012 Chrome Beta 懷舊頁',
+    summary: '回到第一版 Chrome for Android：舊 Google logo、Most visited、HTC 四大天王鍵，連 Back 都能退回首頁。',
+    url: 'https://zhangiskris.github.io/Old-chrome/',
+    tags: ['懷舊', '介面模擬', '2012'],
+  },
 ];
 
 export const philosophy = {
