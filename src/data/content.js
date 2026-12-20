@@ -167,7 +167,7 @@ export const works = [
     zh: '手機介面恐怖遊戲',
     summary: '深夜下樓買宵夜，聊天、電話與 GPS 地圖都藏著線索——躲開連環殺人犯，或把他送進警局。',
     url: 'https://zhangiskris.github.io/Night-come/',
-    tags: ['恐怖遊戲', '互動劇情', '三種結局'],
+    tags: ['恐怖遊戲', '互動劇情', '六種結局'],
   },
   {
     title: 'AVIATION EMPIRE v1',
@@ -182,6 +182,13 @@ export const works = [
     summary: '回到第一版 Chrome for Android：舊 Google logo、Most visited、HTC 四大天王鍵，連 Back 都能退回首頁。',
     url: 'https://zhangiskris.github.io/Old-chrome/',
     tags: ['懷舊', '介面模擬', '2012'],
+  },
+  {
+    title: '電信帝國',
+    zh: '電信商經營模擬',
+    summary: '蓋基地台、升級 5G、訂方案搶用戶，在真實台灣地圖上跟三大電信廝殺，成為市占第一。',
+    url: 'https://zhangiskris.github.io/Telecom-Empire/',
+    tags: ['經營模擬', '真實地圖', '沙盒'],
   },
 ];
 
