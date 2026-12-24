@@ -20,6 +20,7 @@ import Projects from './sections/Projects.jsx';
 import Works from './sections/Works.jsx';
 import Philosophy from './sections/Philosophy.jsx';
 import Contact from './sections/Contact.jsx';
+import AsciiFireplace from './sections/AsciiFireplace.jsx';
 import { useScrollProgress } from './hooks/useScroll.js';
 import { profile } from './data/content.js';
 
@@ -67,6 +68,7 @@ export default function App() {
         <Works />
         <Philosophy />
         <Contact />
+        <AsciiFireplace />
       </main>
 
       <section className="container" style={{ paddingBottom: '8px' }}>
