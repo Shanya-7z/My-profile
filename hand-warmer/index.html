@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>暖暖包模式</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100svh;display:grid;place-items:center;background:radial-gradient(circle at 50% 40%,#5a1f08,#160a05 70%);color:#fff;font-family:system-ui,sans-serif;padding:24px}
+.card{width:min(420px,100%);text-align:center}.orb{width:210px;height:210px;margin:0 auto 24px;border-radius:50%;background:radial-gradient(circle,#ffd28a,#ff7a1a 55%,#b83a00);filter:blur(.2px);box-shadow:0 0 70px #ff6a00aa;transition:.4s}
+.on .orb{animation:pulse 1.6s ease-in-out infinite}@keyframes pulse{50%{transform:scale(1.06);box-shadow:0 0 110px #ff7a1add}}
+h1{margin:0 0 8px;font-size:34px}p{color:#ffd9bd;line-height:1.6}button{border:0;border-radius:999px;padding:16px 30px;font-size:19px;font-weight:700;background:#ff7a1a;color:white;cursor:pointer}
+button.stop{background:#fff;color:#8a2b00}.row{display:flex;gap:10px;justify-content:center;margin:18px 0}select{padding:12px;border-radius:12px;border:1px solid #ffffff44;background:#2a1208;color:#fff;font-size:16px}
+.small{font-size:13px;color:#e8b48f}.status{font-variant-numeric:tabular-nums;min-height:24px}
+</style></head><body><main class="card" id="card">
+<div class="orb"></div><h1>暖暖包模式</h1>
+<p>用 CPU 負載讓手機背蓋升溫。<br>握著背蓋暖手，不要放口袋或棉被裡。</p>
+<div class="row"><select id="level"><option value="2">小火（2 核）</option><option value="4" selected>中火（4 核）</option><option value="6">大火（6 核）</option></select>
+<select id="mins"><option value="5">5 分鐘</option><option value="10" selected>10 分鐘</option><option value="15">15 分鐘</option></select></div>
+<button id="btn">開始暖手</button>
+<p class="status" id="status">目前關閉</p>
+<p class="small">會快速耗電並讓手機發熱。太燙、卡頓或電量低就立刻停止；時間到會自動關閉。切換 App 後瀏覽器可能降速，暖度會下降。</p>
+</main><script>
+const btn=document.getElementById('btn'),status=document.getElementById('status'),card=document.getElementById('card');
+let workers=[],timer=null,deadline=0;
+const code=`onmessage=()=>{let x=0;while(true){for(let i=0;i<2000000;i++){x+=Math.sqrt(i+x%97)}if(x>1e15)x=0}}`;
+function stop(msg='已停止'){workers.forEach(w=>w.terminate());workers=[];clearInterval(timer);card.classList.remove('on');btn.textContent='開始暖手';btn.classList.remove('stop');status.textContent=msg}
+btn.onclick=()=>{
+ if(workers.length)return stop();
+ const n=+document.getElementById('level').value,mins=+document.getElementById('mins').value;
+ const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));
+ for(let i=0;i<n;i++){const w=new Worker(url);w.postMessage(1);workers.push(w)}
+ deadline=Date.now()+mins*60000;card.classList.add('on');btn.textContent='停止';btn.classList.add('stop');
+ const tick=()=>{const s=Math.max(0,Math.ceil((deadline-Date.now())/1000));status.textContent=`暖手中 · ${n} 核 · 剩 ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;if(s<=0)stop('時間到，已自動停止')};
+ tick();timer=setInterval(tick,500);
+ if(navigator.vibrate)navigator.vibrate(60);
+};
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&workers.length)status.textContent='已切到背景，瀏覽器可能降速'});
+</script></body></html>
