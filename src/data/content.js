@@ -49,6 +49,7 @@ export const names = [
   '林永樂',
   '鎮桓宇',
   '鎮碩安',
+  '周溫宇',
 ];
 
 export const interests = [
