@@ -139,6 +139,8 @@ function PhoneDialog({ phone, images, onClose, onPrev, onNext }) {
             <h3>{phone.name}</h3>
             <span className="phone-dialog-role glass-tonal">{roleLabel[phone.role]}</span>
 
+            {phone.story ? <p className="phone-story">{phone.story}</p> : null}
+
             <table className="phone-spec-table">
               <tbody>
                 {phone.specs.map(([label, value]) => (
@@ -239,6 +241,7 @@ function HistoryPhoneCard({ phone, images, onOpen }) {
       </span>
       <span className="phone-brand">{phone.brand}</span>
       <h4>{phone.name}</h4>
+      {phone.story ? <span className="phone-card-story">{phone.story}</span> : null}
       <span className="phone-meta">{phone.highlights.slice(0, 2).join(' · ')}</span>
       <span className="phone-year">
         {phone.releaseYear} · {phone.platform}

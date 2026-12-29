@@ -617,6 +617,26 @@
   white-space: nowrap;
 }
 
+.phone-story {
+  margin-top: var(--space-4);
+  font-size: 0.98rem;
+  line-height: 1.8;
+  color: var(--md-on-surface);
+  overflow-wrap: anywhere;
+}
+
+.phone-card-story {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 0.86rem;
+  line-height: 1.65;
+  color: var(--md-on-surface);
+  margin-bottom: 6px;
+  overflow-wrap: anywhere;
+}
+
 .phone-dialog-note {
   margin-top: var(--space-4);
   font-size: 0.86rem;
