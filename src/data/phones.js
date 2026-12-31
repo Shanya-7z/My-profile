@@ -301,4 +301,23 @@ export const phones = [
       ['上市系統', 'Android 13，MIUI 14 for POCO（後續更新 HyperOS）'],
     ],
   },
+  {
+    id: 'xperia-z3',
+    name: 'Sony Xperia Z3',
+    brand: 'Sony',
+    platform: 'Android',
+    role: 'history',
+    story: '用 100 塊在旋轉拍賣標下的，原本以為是 Z2，收到才發現是 Z3（D6653 雙卡版），免費升級。停在 Android 5.0.2，鎖屏粒子效果跟 Walkman 播放器都還在，握起來的手感有點像 Note7 FE。',
+    releaseYear: 2014,
+    highlights: ['Snapdragon 801', '5.2" Full HD', '20.7MP · 磁吸充電'],
+    specs: [
+      ['發表時間', '2014 年 9 月'],
+      ['螢幕', '5.2 吋 IPS LCD（Triluminos），1080 × 1920，60Hz'],
+      ['處理器', 'Snapdragon 801（MSM8974AC）'],
+      ['主相機', '20.7MP f/2.0，1/2.3 吋 Exmor RS'],
+      ['電池 / 充電', '3,100 mAh，磁吸充電接點 + MicroUSB'],
+      ['上市系統', 'Android 4.4.4 KitKat（原廠最高 Android 6.0.1）'],
+    ],
+    note: 'D6653 為雙卡版本；入手時系統停在 Android 5.0.2，保留了 Walkman 品牌播放器與粒子鎖屏。',
+  },
 ];
